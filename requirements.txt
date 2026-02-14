@@ -1,0 +1,23 @@
+# Core ML
+# NOTE: PyTorch 2.8.0+cu128 is already installed on this system.
+# Install unsloth via: pip install unsloth
+# If that fails, use: pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
+unsloth
+transformers>=4.46.0
+datasets>=2.16.0
+trl>=0.7.0
+peft>=0.8.0
+bitsandbytes>=0.45.0
+accelerate>=0.25.0
+xformers
+
+# Serving
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+pydantic>=2.5.0
+
+# Evaluation
+sqlparse>=0.4.4
+
+# Logging (optional)
+wandb
