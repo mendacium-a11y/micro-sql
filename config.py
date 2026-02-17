@@ -12,6 +12,7 @@ OUTPUT_DIR = PROJECT_ROOT / "outputs"
 ADAPTER_DIR = OUTPUT_DIR / "adapter"
 MERGED_DIR = OUTPUT_DIR / "merged"
 SPIDER_DB_DIR = PROJECT_ROOT / "eval" / "spider_dbs"
+UPLOAD_DIR = PROJECT_ROOT / "uploads"
 
 # ── Model ─────────────────────────────────────────────────────────────────
 BASE_MODEL = "unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit"

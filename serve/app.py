@@ -1,6 +1,6 @@
 """
 MicroSQL – FastAPI Application.
-Serves the fine-tuned text-to-SQL model with self-correction.
+Serves the fine-tuned text-to-SQL model with a web dashboard.
 """
 
 import sys
@@ -9,56 +9,48 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import API_HOST, API_PORT, SELF_CORRECT_MAX_RETRIES
+from config import API_HOST, API_PORT, SELF_CORRECT_MAX_RETRIES, UPLOAD_DIR
 
 
-# ── Request / Response schemas ────────────────────────────────────────────
+# ── Schemas ───────────────────────────────────────────────────────────────
+
+class AskRequest(BaseModel):
+    db_id: str = Field(..., description="Database ID from /connect")
+    question: str = Field(..., description="Natural language question")
+
+class AskResponse(BaseModel):
+    sql: str
+    success: bool
+    attempts: int
+    execution: Optional[dict] = None
+    errors: list[str] = Field(default_factory=list)
+    sql_history: list[str] = Field(default_factory=list)
+    generation_time_s: float
 
 class QueryRequest(BaseModel):
-    """Request body for the /query endpoint."""
-    question: str = Field(..., description="Natural language question to convert to SQL")
-    db_schema: str = Field(..., description="CREATE TABLE DDL statements for the target database")
-    db_path: Optional[str] = Field(
-        None,
-        description="Path to SQLite DB for execution validation and self-correction"
-    )
-    self_correct: bool = Field(
-        True,
-        description="Enable self-correction (requires db_path)"
-    )
-    max_retries: int = Field(
-        SELF_CORRECT_MAX_RETRIES,
-        description="Max self-correction retries",
-        ge=1, le=10,
-    )
-
-    model_config = {"json_schema_extra": {
-        "examples": [{
-            "question": "How many users signed up last week?",
-            "db_schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, signup_date DATE);",
-            "db_path": None,
-            "self_correct": True,
-        }]
-    }}
-
+    """Legacy /query endpoint — still works for direct use."""
+    question: str = Field(..., description="Natural language question")
+    db_schema: str = Field(..., description="CREATE TABLE DDL")
+    db_path: Optional[str] = None
+    self_correct: bool = True
+    max_retries: int = Field(SELF_CORRECT_MAX_RETRIES, ge=1, le=10)
 
 class QueryResponse(BaseModel):
-    """Response body for the /query endpoint."""
-    sql: str = Field(..., description="Generated SQL query")
-    success: bool = Field(..., description="Whether SQL executed successfully (if db_path provided)")
-    attempts: int = Field(..., description="Number of generation attempts")
-    execution_results: Optional[dict] = Field(None, description="Query results if db_path was provided")
-    errors: list[str] = Field(default_factory=list, description="Error messages from failed attempts")
-    sql_history: list[str] = Field(default_factory=list, description="All SQL versions generated")
-    generation_time_s: float = Field(..., description="Total generation time in seconds")
-
+    sql: str
+    success: bool
+    attempts: int
+    execution_results: Optional[dict] = None
+    errors: list[str] = Field(default_factory=list)
+    sql_history: list[str] = Field(default_factory=list)
+    generation_time_s: float
 
 class HealthResponse(BaseModel):
-    """Response body for the /health endpoint."""
     status: str
     model: str
     model_loaded: bool
@@ -68,7 +60,6 @@ class HealthResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Load model at startup."""
     print("🚀 Loading model...")
     from serve.inference import load_model, get_model_path
     model_path = get_model_path()
@@ -81,59 +72,144 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="MicroSQL",
-    description=(
-        "Fine-tuned Qwen 2.5 1.5B for text-to-SQL conversion. "
-        "Features self-correction: if generated SQL fails to execute, "
-        "the error is fed back into the model for automatic retry."
-    ),
-    version="1.0.0",
+    description="Natural language SQL analytics — connect a database and query it in plain English.",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
+# Serve static files
+STATIC_DIR = Path(__file__).parent / "static"
+STATIC_DIR.mkdir(exist_ok=True)
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# ── Endpoints ─────────────────────────────────────────────────────────────
 
-@app.get("/health", response_model=HealthResponse)
-async def health():
-    """Health check — reports model status."""
-    from serve.inference import _model
+# ── Dashboard ─────────────────────────────────────────────────────────────
 
-    model_path = getattr(app.state, "model_path", "unknown")
-    return HealthResponse(
-        status="ok" if _model is not None else "model_not_loaded",
-        model=model_path,
-        model_loaded=_model is not None,
+@app.get("/", include_in_schema=False)
+async def dashboard():
+    """Serve the analytics dashboard."""
+    html_path = STATIC_DIR / "dashboard.html"
+    if not html_path.exists():
+        raise HTTPException(404, "Dashboard not found")
+    return FileResponse(str(html_path))
+
+
+# ── Database endpoints ────────────────────────────────────────────────────
+
+@app.post("/connect")
+async def connect_db(file: UploadFile = File(...)):
+    """Upload a SQLite database and extract its schema."""
+    from serve.db_manager import connect_database
+
+    if not file.filename:
+        raise HTTPException(400, "No file provided")
+
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Save uploaded file temporarily
+    import tempfile
+    tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".sqlite")
+    content = await file.read()
+    tmp.write(content)
+    tmp.close()
+
+    try:
+        info = connect_database(Path(tmp.name), original_name=file.filename)
+        return {
+            "db_id": info.db_id,
+            "name": info.name,
+            "tables": info.tables,
+            "schema_ddl": info.schema_ddl,
+        }
+    except Exception as e:
+        raise HTTPException(400, f"Failed to connect database: {e}")
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
+
+@app.get("/schema/{db_id}")
+async def get_schema(db_id: str):
+    """Get schema for a connected database."""
+    from serve.db_manager import get_database
+    db = get_database(db_id)
+    if not db:
+        raise HTTPException(404, f"Database '{db_id}' not found")
+    return {
+        "db_id": db.db_id,
+        "name": db.name,
+        "schema_ddl": db.schema_ddl,
+        "tables": db.tables,
+    }
+
+
+# ── Query endpoints ───────────────────────────────────────────────────────
+
+@app.post("/ask", response_model=AskResponse)
+async def ask(req: AskRequest):
+    """
+    Ask a question about a connected database.
+    Generates SQL, executes it, and returns results.
+    """
+    from serve.inference import _model, generate_sql
+    from serve.db_manager import get_database, execute_query
+
+    if _model is None:
+        raise HTTPException(503, "Model not loaded")
+
+    db = get_database(req.db_id)
+    if not db:
+        raise HTTPException(404, f"Database '{req.db_id}' not found")
+
+    start = time.time()
+
+    # Try with self-correction
+    from serve.self_correct import generate_with_self_correction
+    result = generate_with_self_correction(
+        question=req.question,
+        schema=db.schema_ddl,
+        db_path=str(db.path),
+        max_retries=SELF_CORRECT_MAX_RETRIES,
+    )
+
+    elapsed = time.time() - start
+
+    # If self-correction succeeded, get full results
+    execution = None
+    if result.success:
+        execution = execute_query(req.db_id, result.final_sql)
+    else:
+        execution = {"success": False, "error": result.errors[-1] if result.errors else "SQL generation failed"}
+
+    return AskResponse(
+        sql=result.final_sql,
+        success=result.success,
+        attempts=result.attempts,
+        execution=execution,
+        errors=result.errors,
+        sql_history=result.sql_history,
+        generation_time_s=round(elapsed, 3),
     )
 
 
 @app.post("/query", response_model=QueryResponse)
 async def query(req: QueryRequest):
-    """
-    Convert a natural language question to SQL.
+    """Legacy endpoint — direct SQL generation with optional self-correction."""
+    from serve.inference import _model, generate_sql
 
-    If `db_path` is provided and `self_correct` is enabled,
-    the generated SQL will be executed and automatically corrected
-    if it fails.
-    """
-    from serve.inference import _model
     if _model is None:
-        raise HTTPException(status_code=503, detail="Model not loaded")
+        raise HTTPException(503, "Model not loaded")
 
-    start_time = time.time()
+    start = time.time()
 
     if req.self_correct and req.db_path:
-        # Use self-correction loop
         from serve.self_correct import generate_with_self_correction
-
         result = generate_with_self_correction(
             question=req.question,
             schema=req.db_schema,
             db_path=req.db_path,
             max_retries=req.max_retries,
         )
-
-        elapsed = time.time() - start_time
-
+        elapsed = time.time() - start
         return QueryResponse(
             sql=result.final_sql,
             success=result.success,
@@ -144,12 +220,8 @@ async def query(req: QueryRequest):
             generation_time_s=round(elapsed, 3),
         )
     else:
-        # Simple generation (no self-correction)
-        from serve.inference import generate_sql
-
         sql = generate_sql(req.question, req.db_schema)
-        elapsed = time.time() - start_time
-
+        elapsed = time.time() - start
         return QueryResponse(
             sql=sql,
             success=True,
@@ -159,14 +231,26 @@ async def query(req: QueryRequest):
         )
 
 
+@app.get("/health", response_model=HealthResponse)
+async def health():
+    """Health check."""
+    from serve.inference import _model
+    model_path = getattr(app.state, "model_path", "unknown")
+    return HealthResponse(
+        status="ok" if _model is not None else "model_not_loaded",
+        model=model_path,
+        model_loaded=_model is not None,
+    )
+
+
 # ── Run ───────────────────────────────────────────────────────────────────
 
 def main():
     import uvicorn
     print(f"\n{'=' * 50}")
-    print(f"  MicroSQL API Server")
-    print(f"  http://{API_HOST}:{API_PORT}")
-    print(f"  Docs: http://localhost:{API_PORT}/docs")
+    print(f"  MicroSQL Analytics Dashboard")
+    print(f"  http://localhost:{API_PORT}")
+    print(f"  API docs: http://localhost:{API_PORT}/docs")
     print(f"{'=' * 50}\n")
     uvicorn.run(
         "serve.app:app",
