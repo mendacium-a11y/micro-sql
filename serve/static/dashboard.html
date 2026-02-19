@@ -1,11 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MicroSQL — Natural Language Analytics</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -19,16 +22,20 @@
       --text-muted: #5a6478;
       --accent: #6366f1;
       --accent-hover: #818cf8;
-      --accent-glow: rgba(99,102,241,.25);
+      --accent-glow: rgba(99, 102, 241, .25);
       --success: #22c55e;
       --error: #ef4444;
       --warning: #f59e0b;
       --radius: 12px;
       --radius-sm: 8px;
-      --transition: .2s cubic-bezier(.4,0,.2,1);
+      --transition: .2s cubic-bezier(.4, 0, .2, 1);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
     body {
       font-family: 'Inter', -apple-system, sans-serif;
@@ -87,17 +94,33 @@
     }
 
     .status-dot {
-      width: 8px; height: 8px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--text-muted);
       transition: var(--transition);
     }
-    .status-dot.connected { background: var(--success); box-shadow: 0 0 8px rgba(34,197,94,.4); }
-    .status-dot.loading { background: var(--warning); animation: pulse 1s infinite; }
+
+    .status-dot.connected {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, .4);
+    }
+
+    .status-dot.loading {
+      background: var(--warning);
+      animation: pulse 1s infinite;
+    }
 
     @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .4; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .4;
+      }
     }
 
     /* Sidebar */
@@ -123,6 +146,47 @@
       margin-bottom: 12px;
     }
 
+    /* Connection tabs */
+    .conn-tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 10px;
+      background: var(--bg-primary);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .conn-tab {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      text-align: center;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: var(--transition);
+      border: none;
+      background: none;
+    }
+
+    .conn-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .conn-tab:hover:not(.active) {
+      color: var(--text-secondary);
+    }
+
+    .conn-panel {
+      display: none;
+    }
+
+    .conn-panel.active {
+      display: block;
+    }
+
     /* Upload area */
     .upload-zone {
       border: 2px dashed var(--border);
@@ -134,16 +198,81 @@
       margin-bottom: 8px;
     }
 
-    .upload-zone:hover, .upload-zone.dragover {
+    .upload-zone:hover,
+    .upload-zone.dragover {
       border-color: var(--accent);
       background: var(--accent-glow);
     }
 
-    .upload-zone .icon { font-size: 28px; margin-bottom: 6px; }
-    .upload-zone .label { font-size: 13px; color: var(--text-secondary); }
-    .upload-zone .sublabel { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .upload-zone .icon {
+      font-size: 28px;
+      margin-bottom: 6px;
+    }
 
-    .upload-input { display: none; }
+    .upload-zone .label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .upload-zone .sublabel {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .upload-input {
+      display: none;
+    }
+
+    /* Remote connection form */
+    .remote-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .remote-form select,
+    .remote-form input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .remote-form select:focus,
+    .remote-form input:focus {
+      border-color: var(--accent);
+    }
+
+    .remote-form input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .connect-btn {
+      padding: 8px 12px;
+      background: var(--accent);
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .connect-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .connect-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
 
     /* DB info */
     .db-info {
@@ -154,7 +283,9 @@
       margin-bottom: 8px;
     }
 
-    .db-info.active { display: block; }
+    .db-info.active {
+      display: block;
+    }
 
     .db-info .db-name {
       font-weight: 600;
@@ -177,9 +308,18 @@
       padding: 8px 16px;
     }
 
-    .schema-tree::-webkit-scrollbar { width: 4px; }
-    .schema-tree::-webkit-scrollbar-track { background: transparent; }
-    .schema-tree::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .schema-tree::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .schema-tree::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .schema-tree::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px;
+    }
 
     .table-item {
       margin-bottom: 4px;
@@ -197,18 +337,40 @@
       transition: var(--transition);
     }
 
-    .table-header:hover { background: var(--bg-hover); }
-    .table-header .arrow { font-size: 10px; color: var(--text-muted); transition: transform .15s; }
-    .table-header .arrow.open { transform: rotate(90deg); }
-    .table-header .tbl-icon { color: var(--accent); font-size: 12px; }
-    .table-header .row-count { margin-left: auto; font-size: 11px; color: var(--text-muted); font-weight: 400; }
+    .table-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .table-header .arrow {
+      font-size: 10px;
+      color: var(--text-muted);
+      transition: transform .15s;
+    }
+
+    .table-header .arrow.open {
+      transform: rotate(90deg);
+    }
+
+    .table-header .tbl-icon {
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .table-header .row-count {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
 
     .table-columns {
       display: none;
       padding-left: 28px;
     }
 
-    .table-columns.open { display: block; }
+    .table-columns.open {
+      display: block;
+    }
 
     .col-item {
       padding: 3px 8px;
@@ -249,7 +411,9 @@
       margin-bottom: 2px;
     }
 
-    .history-item:hover { background: var(--bg-hover); }
+    .history-item:hover {
+      background: var(--bg-hover);
+    }
 
     .history-item .q-text {
       font-size: 12px;
@@ -303,7 +467,9 @@
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
-    .query-input::placeholder { color: var(--text-muted); }
+    .query-input::placeholder {
+      color: var(--text-muted);
+    }
 
     .query-input:disabled {
       opacity: .5;
@@ -323,9 +489,20 @@
       white-space: nowrap;
     }
 
-    .ask-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px var(--accent-glow); }
-    .ask-btn:active { transform: translateY(0); }
-    .ask-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+    .ask-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .ask-btn:active {
+      transform: translateY(0);
+    }
+
+    .ask-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
 
     .query-hint {
       font-size: 11px;
@@ -341,9 +518,18 @@
       padding: 24px;
     }
 
-    .results-area::-webkit-scrollbar { width: 6px; }
-    .results-area::-webkit-scrollbar-track { background: transparent; }
-    .results-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .results-area::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .results-area::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .results-area::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
 
     /* Welcome state */
     .welcome {
@@ -356,9 +542,24 @@
       color: var(--text-muted);
     }
 
-    .welcome .icon { font-size: 48px; margin-bottom: 16px; opacity: .6; }
-    .welcome h2 { font-size: 20px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
-    .welcome p { font-size: 14px; max-width: 400px; line-height: 1.6; }
+    .welcome .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: .6;
+    }
+
+    .welcome h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      font-size: 14px;
+      max-width: 400px;
+      line-height: 1.6;
+    }
 
     /* Result card */
     .result-card {
@@ -371,8 +572,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .result-header {
@@ -402,8 +610,15 @@
       font-weight: 500;
     }
 
-    .badge.success { background: rgba(34,197,94,.15); color: var(--success); }
-    .badge.error { background: rgba(239,68,68,.15); color: var(--error); }
+    .badge.success {
+      background: rgba(34, 197, 94, .15);
+      color: var(--success);
+    }
+
+    .badge.error {
+      background: rgba(239, 68, 68, .15);
+      color: var(--error);
+    }
 
     /* SQL display */
     .sql-display {
@@ -491,10 +706,13 @@
       text-align: center;
     }
 
-    .loading-overlay.active { display: block; }
+    .loading-overlay.active {
+      display: block;
+    }
 
     .spinner {
-      width: 40px; height: 40px;
+      width: 40px;
+      height: 40px;
       border: 3px solid var(--border);
       border-top-color: var(--accent);
       border-radius: 50%;
@@ -502,7 +720,11 @@
       margin: 0 auto 12px;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
 
     .loading-overlay .text {
       font-size: 13px;
@@ -514,11 +736,99 @@
       padding: 10px 18px;
       font-size: 12px;
       color: var(--warning);
-      background: rgba(245,158,11,.06);
+      background: rgba(245, 158, 11, .06);
       border-top: 1px solid var(--border);
+    }
+
+    /* Overview cards */
+    .overview-section {
+      margin-bottom: 24px;
+    }
+
+    .overview-section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      animation: fadeIn .3s ease;
+    }
+
+    .stat-card .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-card .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-top: 4px;
+    }
+
+    .preview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+      animation: fadeIn .3s ease;
+    }
+
+    .preview-card .preview-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-card .preview-header .table-name {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .preview-card .preview-header .preview-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .overview-chart-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      max-height: 250px;
+    }
+
+    .overview-chart-container canvas {
+      max-height: 210px;
     }
   </style>
 </head>
+
 <body>
   <div class="app">
     <!-- Header -->
@@ -537,12 +847,32 @@
     <aside class="sidebar">
       <div class="sidebar-section">
         <h3>Database</h3>
-        <div class="upload-zone" id="uploadZone">
-          <div class="icon">📁</div>
-          <div class="label">Upload SQLite database</div>
-          <div class="sublabel">.sqlite, .db files</div>
+        <div class="conn-tabs">
+          <button class="conn-tab active" data-tab="sqlite">SQLite</button>
+          <button class="conn-tab" data-tab="remote">PostgreSQL / MySQL</button>
         </div>
-        <input type="file" class="upload-input" id="fileInput" accept=".sqlite,.db,.sqlite3">
+
+        <div class="conn-panel active" id="panelSqlite">
+          <div class="upload-zone" id="uploadZone">
+            <div class="icon">📁</div>
+            <div class="label">Upload SQLite database</div>
+            <div class="sublabel">.sqlite, .db files</div>
+          </div>
+          <input type="file" class="upload-input" id="fileInput" accept=".sqlite,.db,.sqlite3">
+        </div>
+
+        <div class="conn-panel" id="panelRemote">
+          <div class="remote-form">
+            <select id="dbTypeSelect">
+              <option value="postgresql">PostgreSQL</option>
+              <option value="mysql">MySQL</option>
+            </select>
+            <input type="text" id="connString" placeholder="postgresql://user:pass@host:5432/dbname">
+            <input type="text" id="connName" placeholder="Display name (optional)">
+            <button class="connect-btn" id="connectRemoteBtn">Connect</button>
+          </div>
+        </div>
+
         <div class="db-info" id="dbInfo">
           <div class="db-name">
             <span>🗄️</span>
@@ -557,7 +887,7 @@
       </div>
       <div class="schema-tree" id="schemaTree">
         <div style="padding: 12px 8px; font-size: 12px; color: var(--text-muted);">
-          Upload a database to view schema
+          Connect a database to view schema
         </div>
       </div>
 
@@ -575,9 +905,8 @@
     <main class="main">
       <div class="query-bar">
         <div class="query-input-wrap">
-          <input type="text" class="query-input" id="queryInput"
-                 placeholder="Ask a question about your data..."
-                 disabled>
+          <input type="text" class="query-input" id="queryInput" placeholder="Ask a question about your data..."
+            disabled>
           <button class="ask-btn" id="askBtn" disabled>Ask</button>
         </div>
         <div class="query-hint">Press Enter to submit · Connect a database first</div>
@@ -587,8 +916,10 @@
         <div class="welcome" id="welcomeState">
           <div class="icon">🔍</div>
           <h2>Ask your data a question</h2>
-          <p>Upload a SQLite database, then ask questions in plain English. MicroSQL will generate and execute SQL for you.</p>
+          <p>Connect a SQLite, PostgreSQL, or MySQL database, then ask questions in plain English.</p>
         </div>
+
+        <div id="overviewContainer"></div>
 
         <div class="loading-overlay" id="loadingOverlay">
           <div class="spinner"></div>
@@ -623,6 +954,16 @@
     const statusDot = document.getElementById('statusDot');
     const statusText = document.getElementById('statusText');
 
+    // Tab switching
+    document.querySelectorAll('.conn-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.conn-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.conn-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab === 'sqlite' ? 'panelSqlite' : 'panelRemote').classList.add('active');
+      });
+    });
+
     // Upload handlers
     uploadZone.addEventListener('click', () => fileInput.click());
     uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
@@ -634,6 +975,20 @@
     });
     fileInput.addEventListener('change', e => {
       if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+
+    // Remote connection handler
+    document.getElementById('connectRemoteBtn').addEventListener('click', connectRemote);
+    document.getElementById('connString').addEventListener('keydown', e => {
+      if (e.key === 'Enter') connectRemote();
+    });
+
+    // Update placeholder based on DB type selection
+    document.getElementById('dbTypeSelect').addEventListener('change', e => {
+      const input = document.getElementById('connString');
+      input.placeholder = e.target.value === 'mysql'
+        ? 'mysql://user:pass@host:3306/dbname'
+        : 'postgresql://user:pass@host:5432/dbname';
     });
 
     // Query handlers
@@ -655,28 +1010,173 @@
       try {
         const resp = await fetch('/connect', { method: 'POST', body: formData });
         const data = await resp.json();
-
         if (!resp.ok) throw new Error(data.detail || 'Upload failed');
-
-        currentDbId = data.db_id;
-
-        // Update UI
-        statusDot.className = 'status-dot connected';
-        statusText.textContent = `Connected: ${data.name}`;
-
-        dbInfo.classList.add('active');
-        dbName.textContent = data.name;
-        dbMeta.textContent = `${data.tables.length} tables · ID: ${data.db_id}`;
-
-        queryInput.disabled = false;
-        askBtn.disabled = false;
-        queryInput.focus();
-
-        renderSchema(data.tables);
+        onConnected(data);
       } catch (err) {
         statusDot.className = 'status-dot';
         statusText.textContent = 'Connection failed';
         alert('Failed to connect: ' + err.message);
+      }
+    }
+
+    async function connectRemote() {
+      const dbType = document.getElementById('dbTypeSelect').value;
+      const connString = document.getElementById('connString').value.trim();
+      const connName = document.getElementById('connName').value.trim();
+
+      if (!connString) { alert('Enter a connection string'); return; }
+
+      const btn = document.getElementById('connectRemoteBtn');
+      btn.disabled = true;
+      btn.textContent = 'Connecting...';
+      statusDot.className = 'status-dot loading';
+      statusText.textContent = 'Connecting...';
+
+      try {
+        const resp = await fetch('/connect-remote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ db_type: dbType, connection_string: connString, name: connName })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Connection failed');
+        onConnected(data);
+      } catch (err) {
+        statusDot.className = 'status-dot';
+        statusText.textContent = 'Connection failed';
+        alert('Failed to connect: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Connect';
+      }
+    }
+
+    function onConnected(data) {
+      currentDbId = data.db_id;
+      const typeLabel = data.db_type ? ` (${data.db_type})` : '';
+
+      statusDot.className = 'status-dot connected';
+      statusText.textContent = `Connected: ${data.name}${typeLabel}`;
+
+      dbInfo.classList.add('active');
+      dbName.textContent = data.name;
+      dbMeta.textContent = `${data.tables.length} tables · ${data.db_type || 'sqlite'} · ID: ${data.db_id}`;
+
+      queryInput.disabled = false;
+      askBtn.disabled = false;
+      queryInput.focus();
+
+      renderSchema(data.tables);
+      fetchOverview(data.db_id);
+    }
+
+    async function fetchOverview(dbId) {
+      try {
+        const resp = await fetch(`/overview/${dbId}`);
+        const data = await resp.json();
+        if (resp.ok) renderOverview(data);
+      } catch (e) { console.error('Overview failed:', e); }
+    }
+
+    function renderOverview(data) {
+      welcomeState.style.display = 'none';
+      const container = document.getElementById('overviewContainer');
+      container.innerHTML = '';
+
+      // Stat cards
+      const statsHtml = `
+        <div class="overview-section">
+          <h3>Database Overview</h3>
+          <div class="stat-cards">
+            <div class="stat-card">
+              <div class="stat-value">${data.stats.total_tables}</div>
+              <div class="stat-label">Tables</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${data.stats.total_rows.toLocaleString()}</div>
+              <div class="stat-label">Total Rows</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">${data.stats.total_columns}</div>
+              <div class="stat-label">Columns</div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', statsHtml);
+
+      // Table sizes bar chart
+      if (data.table_sizes && data.table_sizes.length > 0) {
+        const chartSection = document.createElement('div');
+        chartSection.className = 'overview-section';
+        chartSection.innerHTML = '<h3>Rows per Table</h3><div class="overview-chart-container"><canvas id="overviewChart"></canvas></div>';
+        container.appendChild(chartSection);
+
+        // Destroy old overview chart if exists
+        chartInstances.forEach(c => { try { c.destroy(); } catch (e) { } });
+        chartInstances = [];
+
+        const ctx = document.getElementById('overviewChart').getContext('2d');
+        const chart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: data.table_sizes.map(t => t.name),
+            datasets: [{
+              label: 'Rows',
+              data: data.table_sizes.map(t => t.rows),
+              backgroundColor: data.table_sizes.map((_, i) => {
+                const colors = ['#6366f1', '#8b5cf6', '#a855f7', '#c084fc', '#d8b4fe', '#7c3aed', '#4f46e5', '#6d28d9', '#5b21b6', '#4c1d95', '#818cf8'];
+                return colors[i % colors.length];
+              }),
+              borderRadius: 6,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#8b95ad', font: { size: 11 } }, grid: { display: false } },
+              y: { ticks: { color: '#5a6478', font: { size: 10 } }, grid: { color: '#2a3550' } }
+            }
+          }
+        });
+        chartInstances.push(chart);
+      }
+
+      // Sample data previews
+      if (data.previews && data.previews.length > 0) {
+        const previewSection = document.createElement('div');
+        previewSection.className = 'overview-section';
+        previewSection.innerHTML = '<h3>Sample Data</h3>';
+
+        data.previews.forEach(preview => {
+          const card = document.createElement('div');
+          card.className = 'preview-card';
+
+          let tableHtml = '<table class="result-table"><thead><tr>';
+          preview.columns.forEach(col => { tableHtml += `<th>${escapeHtml(col)}</th>`; });
+          tableHtml += '</tr></thead><tbody>';
+          preview.rows.forEach(row => {
+            tableHtml += '<tr>';
+            preview.columns.forEach(col => {
+              const val = row[col];
+              tableHtml += `<td>${val === null ? '<span style="color:var(--text-muted)">NULL</span>' : escapeHtml(String(val))}</td>`;
+            });
+            tableHtml += '</tr>';
+          });
+          tableHtml += '</tbody></table>';
+
+          card.innerHTML = `
+            <div class="preview-header">
+              <span class="table-name">⊞ ${preview.table}</span>
+              <span class="preview-meta">${preview.total_rows.toLocaleString()} rows · showing 5</span>
+            </div>
+            <div class="result-table-wrap">${tableHtml}</div>
+          `;
+          previewSection.appendChild(card);
+        });
+        container.appendChild(previewSection);
       }
     }
 
@@ -902,4 +1402,5 @@
     }
   </script>
 </body>
+
 </html>

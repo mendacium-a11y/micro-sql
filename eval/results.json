@@ -1,0 +1,1022 @@
+{
+  "eval_date": "2026-02-19 14:16",
+  "n_examples": 50,
+  "scores": {
+    "finetuned": {
+      "execution_accuracy": 68.8,
+      "correct": 33,
+      "total": 48,
+      "skipped": 2
+    },
+    "base": {
+      "execution_accuracy": 39.6,
+      "correct": 19,
+      "total": 48,
+      "skipped": 2
+    },
+    "claude": {
+      "execution_accuracy": 100.0,
+      "correct": 18,
+      "total": 18,
+      "skipped": 32
+    }
+  },
+  "details": {
+    "finetuned": [
+      {
+        "question": "How many sales people managed to sell Headlights - Weatherproof?",
+        "gold_sql": "SELECT COUNT(T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof'",
+        "pred_sql": "SELECT COUNT(T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List all the socks products.",
+        "gold_sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks'",
+        "pred_sql": "SELECT T1.Name FROM Culture AS T1 INNER JOIN CountryRegionCurrency AS T2 ON T1.CultureID = T2.CultureID INNER JOIN Currency AS T3 ON T2.CurrencyCode = T3.CurrencyCode WHERE T3.Name = 'Euro';",
+        "match": false,
+        "reason": "exec_error: no such column: T2.CultureID"
+      },
+      {
+        "question": "Which year did Europe produce the most cars?",
+        "gold_sql": "SELECT T1.model_year FROM production AS T1 INNER JOIN country AS T2 ON T1.country = T2.origin WHERE T2.country = 'Europe' GROUP BY T1.model_year ORDER BY COUNT(T1.model_year) DESC LIMIT 1",
+        "pred_sql": "SELECT T2.model_year FROM country AS T1 INNER JOIN production AS T2 ON T1.origin = T2.country GROUP BY T2.model_year ORDER BY COUNT(*) DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the percentage of the employees who are Editor or Designer?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.job_id) FROM employee AS T1 INNER JOIN jobs AS T2 ON T1.job_id = T2.job_id",
+        "pred_sql": "SELECT COUNT(*) * 100.0 / ( SELECT COUNT(*) FROM employee ) FROM jobs WHERE job_desc = 'Editor' OR job_desc = 'Auditor';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many orders were shipped by the sales team with the highest amount of shipped orders in 2020? Give the name of the said sales team.",
+        "gold_sql": "SELECT COUNT(T1.OrderNumber), T2.`Sales Team` FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1",
+        "pred_sql": "SELECT T2.`Sales Team`, COUNT(T1.OrderNumber) FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the geographic ID which has 33.658K of inhabitants, describe the education, occupation and age of female widow.",
+        "gold_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed'",
+        "pred_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "State the category of the label that represented the behavior category of app id 4955831798976240000.",
+        "gold_sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000",
+        "pred_sql": "SELECT T2.category FROM app_labels AS T1 INNER JOIN label_categories AS T2 ON T1.label_id = T2.label_id WHERE T1.app_id = 4955831798976240000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the maximum acceleration of a car with price over $40000?",
+        "gold_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000",
+        "pred_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What are the genres of games published by the publisher with an ID of 464?",
+        "gold_sql": "SELECT DISTINCT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id INNER JOIN game_publisher AS T3 ON T1.id = T3.game_id WHERE T3.publisher_id = 464",
+        "pred_sql": "SELECT T3.genre_name FROM game AS T1 INNER JOIN game_publisher AS T2 ON T1.id = T2.game_id INNER JOIN genre AS T3 ON T3.id = T1.genre_id WHERE T2.publisher_id = 464;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Tell the name of the shipper company for the order No.10585.",
+        "gold_sql": "SELECT T2.CompanyName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipVia = T2.ShipperID WHERE T1.OrderID = 10585",
+        "pred_sql": "SELECT T2.CompanyName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipVia = T2.ShipperID WHERE T1.OrderID = 10585;",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "Provide the allergen of the Dominican patient named Dirk Languish.",
+        "gold_sql": "SELECT T1.DESCRIPTION FROM allergies AS T1 INNER JOIN patients AS T2 ON T1.PATIENT = T2.patient WHERE T2.first = 'Dirk' AND T2.last = 'Langosh' AND T2.ethnicity = 'dominican'",
+        "pred_sql": "SELECT T2.DESCRIPTION FROM patients AS T1 INNER JOIN allergies AS T2 ON T1.patient = T2.PATIENT WHERE T1.first = 'Dirk' AND T1.last = 'Languish';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the seafoods, how many of them have an order quantity of more than 50?",
+        "gold_sql": "SELECT COUNT(T1.ProductID) FROM Products AS T1 INNER JOIN `Order Details` AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50",
+        "pred_sql": "SELECT COUNT(T1.ProductID) FROM Products AS T1 INNER JOIN `Order Details` AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50;",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "How many Catalan language wikipedia pages have between 1000 to 2000 number of different words?",
+        "gold_sql": "SELECT COUNT(pid) FROM pages WHERE words BETWEEN 1000 AND 2000",
+        "pred_sql": "SELECT COUNT(lid) FROM pages WHERE words BETWEEN 1000 AND 2000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Other than \"stage directions\", what is the name of the character that appeared 5 times in \"the sea-coast\"?",
+        "gold_sql": "SELECT T.CharName FROM ( SELECT T3.CharName, COUNT(T3.id) AS num FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T2.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' AND T1.chapter_id = 18709 GROUP BY T3.id, T3.CharName ) AS T WHERE T.num = 5",
+        "pred_sql": "SELECT T2.CharName FROM chapters AS T1 INNER JOIN paragraphs AS T2 ON T1.id = T2.chapter_id INNER JOIN characters AS T3 ON T2.character_id = T3.id WHERE T1.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' GROUP BY T3.id HAVING COUNT(T2.character_id) = 5;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.CharName"
+      },
+      {
+        "question": "How many types of tax did the sales happen in Quebec have?",
+        "gold_sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec'",
+        "pred_sql": "SELECT T1.Name FROM Culture AS T1 INNER JOIN CountryRegionCurrency AS T2 ON T1.CultureID = T2.CultureID INNER JOIN Currency AS T3 ON T2.CurrencyCode = T3.CurrencyCode WHERE T3.Name = 'Euro';",
+        "match": false,
+        "reason": "exec_error: no such column: T2.CultureID"
+      },
+      {
+        "question": "What is the runtime of the movie starred by Jackie Chan with a rating greater than 7?",
+        "gold_sql": "SELECT T1.Runtime FROM movie AS T1 INNER JOIN characters AS T2 ON T1.MovieID = T2.MovieID INNER JOIN actor AS T3 ON T3.ActorID = T2.ActorID WHERE T3.Name = 'Jackie Chan' AND T1.Rating > 7",
+        "pred_sql": "SELECT T2.Runtime FROM actor AS T1 INNER JOIN characters AS T2 ON T1.ActorID = T2.ActorID INNER JOIN movie AS T3 ON T2.MovieID = T3.MovieID WHERE T1.Name = 'Jackie Chan' AND T3.Rating > 7;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.Runtime"
+      },
+      {
+        "question": "What is the store and inventory ID of the film with the longest duration?",
+        "gold_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1",
+        "pred_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the American casts, how many were uncredited on episode ID tt0629228?",
+        "gold_sql": "SELECT COUNT(T1.person_id) FROM Credit AS T1 INNER JOIN Person AS T2 ON T2.person_id = T1.person_id WHERE T1.episode_id = 'tt0629228' AND T1.category = 'Cast' AND T1.credited = 'false' AND T2.birth_country = 'USA'",
+        "pred_sql": "SELECT COUNT(T2.person_id) FROM Episode AS T1 INNER JOIN Credit AS T2 ON T1.episode_id = T2.episode_id WHERE T2.category = 'Cast' AND T2.credited = 'false' AND T1.episode_id = 'tt0629228';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "When was Lebowskis not opened?",
+        "gold_sql": "SELECT DISTINCT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T1.name = 'Lebowskis' AND (T2.open IS NULL OR T2.open = 0)",
+        "pred_sql": "SELECT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T2.open IS NULL AND T1.name = 'Lebowskis';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the average number of different words that appear on all pages whose title begins with A.",
+        "gold_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%'",
+        "pred_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the percentage of female clients in the Middle Atlantic?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN T1.sex = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.sex) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.division = 'South Atlantic'",
+        "pred_sql": "SELECT 100.0 * SUM(CASE WHEN sex = 'Female' THEN 1 ELSE 0 END) / COUNT(client_id) AS percentage FROM client WHERE division = 'Middle Atlantic';",
+        "match": false,
+        "reason": "exec_error: no such column: division"
+      },
+      {
+        "question": "What are the titles and categories of all the podcasts with a review that has \"Absolutely fantastic\" in it?",
+        "gold_sql": "SELECT T2.title, T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id INNER JOIN reviews AS T3 ON T3.podcast_id = T2.podcast_id WHERE T3.content LIKE '%Absolutely fantastic%'",
+        "pred_sql": "SELECT T2.title, T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T1.podcast_id = T2.podcast_id INNER JOIN reviews AS T3 ON T2.podcast_id = T3.podcast_id WHERE T3.content LIKE '%Absolutely fantastic%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the prevalence percentage of condition no. 64859006?",
+        "gold_sql": "SELECT DISTINCT T1.\"PREVALENCE PERCENTAGE\" FROM all_prevalences AS T1 INNER JOIN conditions AS T2 ON lower(T1.ITEM) = lower(T2.DESCRIPTION) WHERE T2.code = '64859006'",
+        "pred_sql": "SELECT T2.\"PREVALENCE RATE\" FROM conditions AS T1 INNER JOIN all_prevalences AS T2 ON T1.CODE = T2.ITEM WHERE T1.CODE = '64859006';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Please write down the footnote descriptions of Albania in 1981.",
+        "gold_sql": "SELECT DISTINCT T1.Description FROM FootNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode WHERE T1.Year = 'YR1981' AND T2.ShortName = 'Albania'",
+        "pred_sql": "SELECT T2.Description FROM Country AS T1 INNER JOIN FootNotes AS T2 ON T1.CountryCode = T2.Countrycode WHERE T1.ShortName = 'Albania' AND T2.Year = '1981';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Lists all genes by identifier number located in the cytoplasm and whose function is metabolism.",
+        "gold_sql": "SELECT DISTINCT GeneID FROM Genes WHERE Localization = 'cytoplasm' AND Function = 'METABOLISM'",
+        "pred_sql": "SELECT T1.GeneID FROM Genes WHERE Localization = 'cytoplasm' AND Function = 'Metabolism';",
+        "match": false,
+        "reason": "exec_error: no such column: T1.GeneID"
+      },
+      {
+        "question": "List the actor's last name that starred the film with the description of \"A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies\".",
+        "gold_sql": "SELECT T1.last_name FROM actor AS T1 INNER JOIN film_actor AS T2 ON T1.actor_id = T2.actor_id INNER JOIN film AS T3 ON T2.film_id = T3.film_id WHERE T3.description = 'A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies'",
+        "pred_sql": "SELECT T2.last_name FROM film AS T1 INNER JOIN film_actor AS T2 ON T1.film_id = T2.film_id INNER JOIN actor AS T3 ON T2.actor_id = T3.actor_id WHERE T1.description = 'A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies';",
+        "match": false,
+        "reason": "exec_error: no such column: T2.last_name"
+      },
+      {
+        "question": "What is the average annual revenue of customers who have shipment weight of less than 65000 pounds?",
+        "gold_sql": "SELECT AVG(T1.annual_revenue) FROM customer AS T1 INNER JOIN shipment AS T2 ON T1.cust_id = T2.cust_id WHERE T2.weight < 65000",
+        "pred_sql": "SELECT AVG(T2.annual_revenue) FROM shipment AS T1 INNER JOIN customer AS T2 ON T1.cust_id = T2.cust_id WHERE T1.weight < 65000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Give the number of students who have payment due.",
+        "gold_sql": "SELECT COUNT(name) FROM no_payment_due WHERE bool = 'pos'",
+        "pred_sql": "SELECT COUNT(name) FROM no_payment_due WHERE bool = 'pos';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "The product 'Mozzarella di Giovanni' belongs in which category? Include the category's description as well.",
+        "gold_sql": "SELECT T2.CategoryName, T2.Description FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.ProductName = 'Mozzarella di Giovanni'",
+        "pred_sql": "SELECT T2.CategoryName, T2.Description FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.ProductName = 'Mozzarella di Giovanni';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the average number of passengers carried via air transport per year by Bulgaria between 1970 to 1980? Indicate the country's system of trade.",
+        "gold_sql": "SELECT AVG(T1.Value), T2.SystemOfTrade FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IndicatorName = 'Air transport, passengers carried' AND T1.Year >= 1970 AND T1.Year < 1981 AND T1.CountryName = 'Bulgaria'",
+        "pred_sql": "SELECT AVG(T2.Value) , T1.SystemOfTrade FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.ShortName = 'Bulgaria' AND T2.IndicatorName = 'Air transport, passengers carried' AND T2.Year BETWEEN 1970 AND 1980 AND T2.Value IS NOT NULL AND T1.SystemOfTrade = 'Trade';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the average of authors for each paper from the year of 1990 to 2000.",
+        "gold_sql": "SELECT CAST(COUNT(DISTINCT T2.AuthorId) AS REAL) / COUNT(DISTINCT T1.Title) FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Year BETWEEN 1990 AND 2000",
+        "pred_sql": "SELECT AVG(COUNT(DISTINCT T2.AuthorID)) FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Year BETWEEN 1990 AND 2000;",
+        "match": false,
+        "reason": "exec_error: misuse of aggregate function COUNT()"
+      },
+      {
+        "question": "What is The simpson 20s: Season 20 average awards winning rate?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN result = 'Winner' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(award) AS rate FROM Award;",
+        "pred_sql": "SELECT AVG(CASE WHEN result = 'Winner' THEN 1 ELSE 0 END) FROM Award;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the status of payment of student 124?",
+        "gold_sql": "SELECT `bool` FROM no_payment_due WHERE name = 'student124'",
+        "pred_sql": "SELECT T1.bool FROM no_payment_due AS T1 INNER JOIN person AS T2 ON T1.name = T2.name WHERE T2.name = 'student124';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the id of the project that has the highest optional tip? Indicate the names of the resources that were requested.",
+        "gold_sql": "SELECT T1.projectid, T1.item_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid ORDER BY T2.total_price_including_optional_support - T2.total_price_excluding_optional_support DESC LIMIT 1",
+        "pred_sql": "SELECT T1.projectid, T2.item_name FROM projects AS T1 INNER JOIN resources AS T2 ON T1.projectid = T2.projectid ORDER BY T1.total_price_including_optional_support - T1.total_price_excluding_optional_support DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the flights operated by American Airlines Inc., how many of them were scheduled to land in New York?",
+        "gold_sql": "SELECT SUM(CASE WHEN T2.DEST = 'JFK' THEN 1 ELSE 0 END) AS count FROM Airports AS T1 INNER JOIN Airlines AS T2 ON T1.Code = T2.DEST INNER JOIN `Air Carriers` AS T3 ON T2.OP_CARRIER_AIRLINE_ID = T3.Code WHERE T3.Description = 'American Airlines Inc.: AA'",
+        "pred_sql": "SELECT COUNT(*) FROM Airlines AS T1 INNER JOIN Airports AS T2 ON T1.ORIGIN = T2.Code INNER JOIN `Air Carriers` AS T3 ON T1.OP_CARRIER_AIRLINE_ID = T3.Code WHERE T2.Description = 'JFK' AND T3.Description = 'American Airlines Inc.: AA';",
+        "match": false,
+        "reason": "mismatch (gold=1 rows, pred=1 rows)"
+      },
+      {
+        "question": "How many times did Yuvraj Singh receive the Man of the Match award?",
+        "gold_sql": "SELECT SUM(CASE WHEN T2.Player_Name = 'Yuvraj Singh' THEN 1 ELSE 0 END) FROM Match AS T1 INNER JOIN Player AS T2 ON T2.Player_Id = T1.Man_of_the_Match",
+        "pred_sql": "SELECT COUNT(T1.Player_Id) FROM Player AS T1 INNER JOIN Player_Match AS T2 ON T1.Player_Id = T2.Player_Id WHERE T1.Player_Name = 'Yuvraj Singh' AND T2.Match_Winner = T1.Player_Id;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.Match_Winner"
+      },
+      {
+        "question": "From 1962 to 2011, how many coaches received both NBA and ABA awards?",
+        "gold_sql": "SELECT COUNT(DISTINCT coachID) FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'ABA Coach of the Year' AND coachID IN ( SELECT coachID FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'NBA Coach of the Year' )",
+        "pred_sql": "SELECT COUNT(T1.coachID) FROM awards_coaches AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.year BETWEEN 1960 AND 2011 AND T1.award LIKE 'NBA%' INTERSECT SELECT COUNT(T1.coachID) FROM awards_coaches AS T1 INNER JOIN players AS T2 ON T1.playerID = T2.playerID WHERE T1.year BETWEEN 1960 AND 2011 AND T1.award LIKE 'ABA%';",
+        "match": false,
+        "reason": "exec_error: no such column: T1.playerID"
+      },
+      {
+        "question": "Among the widowed female customers, give the income of those who has an level of education of 5 and below.",
+        "gold_sql": "SELECT INCOME_K FROM Demog WHERE GEOID IN ( SELECT GEOID FROM Customers WHERE EDUCATIONNUM < 5 AND SEX = 'Female' AND MARITAL_STATUS = 'Widowed' )",
+        "pred_sql": "SELECT T2.INCOME_K FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T1.EDUCATIONNUM < 5 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "In Sub-Saharan Africa, how many female out-of-school children of primary school age are there in the country with the higest number of female out-of-school children of primary school age? Indicate the year of when it was recorded.",
+        "gold_sql": "SELECT MAX(T1.value), T1.year FROM indicators AS T1 INNER JOIN country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Region = 'Sub-Saharan Africa' AND T1.IndicatorName = 'Out-of-school children of primary school age, female (number)'",
+        "pred_sql": "SELECT T2.Value, T2.Year FROM Country AS T1 INNER JOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.Region = 'Sub-Saharan Africa' AND T2.IndicatorName = 'Out-of-school children of primary school age, female (number)' ORDER BY T2.Value DESC LIMIT 1;",
+        "match": false,
+        "reason": "mismatch (gold=1 rows, pred=0 rows)"
+      },
+      {
+        "question": "Among the shipments done by Sue Newell, how many of them are for S K L Enterprises Inc?",
+        "gold_sql": "SELECT COUNT(*) FROM customer AS T1 INNER JOIN shipment AS T2 ON T1.cust_id = T2.cust_id INNER JOIN driver AS T3 ON T3.driver_id = T2.driver_id WHERE T1.cust_name = 'S K L Enterprises Inc' AND T3.first_name = 'Sue' AND T3.last_name = 'Newell'",
+        "pred_sql": "SELECT COUNT(*) FROM customer AS T1 INNER JOIN shipment AS T2 ON T1.cust_id = T2.cust_id WHERE T1.first_name = 'Sue' AND T1.last_name = 'Newell' AND T2.cust_name = 'S K L Enterprises Inc';",
+        "match": false,
+        "reason": "exec_error: no such column: T1.first_name"
+      },
+      {
+        "question": "In the schools donated by the project of the resources provided by ABC School Supply, how many schools are public magnet schools?",
+        "gold_sql": "SELECT COUNT(T2.schoolid) FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.school_magnet = 't' AND T1.vendor_name = 'ABC School Supply'",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.schoolid) FROM projects AS T1 INNER JOIN resources AS T2 ON T1.projectid = T2.projectid WHERE T2.vendor_name = 'ABC School Supply' AND T1.school_magnet = 't';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the books published in 2004, list the name of the publisher of books with number of pages greater than 70% of the average number of pages of all books.",
+        "gold_sql": "SELECT T1.title, T2.publisher_name FROM book AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.publisher_id WHERE STRFTIME('%Y', T1.publication_date) = '2004' AND T1.num_pages * 100 > ( SELECT AVG(num_pages) FROM book ) * 70",
+        "pred_sql": "SELECT T3.publisher_name FROM book AS T1 INNER JOIN book_author AS T2 ON T1.book_id = T2.book_id INNER JOIN publisher AS T3 ON T1.publisher_id = T3.publisher_id WHERE T1.publication_date LIKE '2004%' AND T1.num_pages * 100 > ( SELECT AVG(num_pages) * 70 FROM book );",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the average usage of each bike in the third quarter of year 2013. Find the average wind direction within the same period.",
+        "gold_sql": "SELECT AVG(T1.duration), AVG(T2.wind_dir_degrees) FROM trip AS T1 INNER JOIN weather AS T2 ON T2.zip_code = T1.zip_code WHERE SUBSTR(CAST(T2.date AS TEXT), 1, INSTR(T2.date, '/') - 1) IN ('7', '8', '9') AND SUBSTR(CAST(T2.date AS TEXT), -4) = '2013'",
+        "pred_sql": "SELECT AVG(duration), AVG(wind_dir_degrees) FROM trip WHERE start_date BETWEEN '2013-07-01' AND '2013-09-31' GROUP BY start_date;",
+        "match": false,
+        "reason": "exec_error: no such column: wind_dir_degrees"
+      },
+      {
+        "question": "State the most popular movie? When was it released and who is the director for the movie?",
+        "gold_sql": "SELECT movie_title, movie_release_year, director_name FROM movies ORDER BY movie_popularity DESC LIMIT 1",
+        "pred_sql": "SELECT movie_title, movie_release_year, director_name FROM movies WHERE movie_popularity = ( SELECT MAX(movie_popularity) FROM movies );",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What are the keywords of the episodes which have the air date in 2008?",
+        "gold_sql": "SELECT T2.keyword FROM Episode AS T1 INNER JOIN Keyword AS T2 ON T1.episode_id = T2.episode_id WHERE SUBSTR(T1.air_date, 1, 4) = '2008';",
+        "pred_sql": "SELECT T2.keyword FROM Episode AS T1 INNER JOIN Keyword AS T2 ON T1.episode_id = T2.episode_id WHERE T1.air_date LIKE '2008-%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many venues are located at Centurion, South Africa?",
+        "gold_sql": "SELECT COUNT(T1.Venue_name) FROM Venue AS T1 INNER JOIN City AS T2 ON T1.City_Id = T2.City_Id INNER JOIN Country AS T3 ON T2.Country_Id = T3.Country_Id WHERE T3.country_name = 'South Africa' AND T2.city_name = 'Centurion'",
+        "pred_sql": "SELECT COUNT(DISTINCT T2.Venue_Id) FROM City AS T1 INNER JOIN Venue AS T2 ON T1.City_Id = T2.City_Id INNER JOIN Country AS T3 ON T1.Country_id = T3.Country_Id WHERE T3.Country_Name = 'South Africa' AND T2.Venue_Name = 'Centurion';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Who got the Man of the Series Award in 2010?",
+        "gold_sql": "SELECT T1.Player_Name FROM Player AS T1 INNER JOIN Match AS T2 ON T2.Man_of_the_Match = T1.Player_Id INNER JOIN Season AS T3 ON T3.Season_Id = T2.Season_Id WHERE T3.Season_Year = 2010 GROUP BY T1.Player_Name",
+        "pred_sql": "SELECT T2.Player_Name FROM Player AS T1 INNER JOIN Player_Match AS T2 ON T1.Player_Id = T2.Player_Id INNER JOIN Match AS T3 ON T2.Match_Id = T3.Match_Id INNER JOIN Season AS T4 ON T3.Season_Id = T4.Season_Id WHERE T4.Season_Year = 2010 AND T3.Match_Winner = T1.Player_Id;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.Player_Name"
+      },
+      {
+        "question": "Who is the oldest player?",
+        "gold_sql": "SELECT Player_Name FROM Player ORDER BY DOB ASC LIMIT 1",
+        "pred_sql": "SELECT Player_Name FROM Player ORDER BY DOB LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List the name of the players born between 1970 and 1990 in descending order of age.",
+        "gold_sql": "SELECT Player_Name FROM Player WHERE DOB BETWEEN '1970-01-01' AND '1990-12-31' ORDER BY DOB DESC",
+        "pred_sql": "SELECT Player_Name FROM Player WHERE DOB BETWEEN '1970-01-01' AND '1990-12-31' ORDER BY DOB DESC;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many events were held at coordinate 97,40?",
+        "gold_sql": "SELECT COUNT(event_id) FROM `events` WHERE latitude = 40 AND longitude = 97",
+        "pred_sql": "SELECT COUNT(event_id) FROM events WHERE longitude = 97 AND latitude = 40;",
+        "match": true,
+        "reason": "match"
+      }
+    ],
+    "base": [
+      {
+        "question": "How many sales people managed to sell Headlights - Weatherproof?",
+        "gold_sql": "SELECT COUNT(T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof'",
+        "pred_sql": "SELECT COUNT(DISTINCT S.SalesPersonID) AS NumberOfSalesPeople\r\nFROM Sales S\r\nJOIN Products P ON S.ProductID = P.ProductID\r\nWHERE P.Name LIKE '%Headlights - Weatherproof%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List all the socks products.",
+        "gold_sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks'",
+        "pred_sql": "CREATE TABLE ProductModelProductCategory\n(\n    ProductModelID       INTEGER                             not null,\n    ProductCategoryID   INTEGER                             not null,\n    modifieddate         DATETIME default CURRENT_TIMESTAMP not null,\n    primary key (ProductModelID, ProductCategoryID),\n    foreign key (ProductModelID) references ProductModel(ProductModelID),\n    foreign key (ProductCategoryID) references ProductCategory(ProductCategoryID)\n);",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Which year did Europe produce the most cars?",
+        "gold_sql": "SELECT T1.model_year FROM production AS T1 INNER JOIN country AS T2 ON T1.country = T2.origin WHERE T2.country = 'Europe' GROUP BY T1.model_year ORDER BY COUNT(T1.model_year) DESC LIMIT 1",
+        "pred_sql": "SELECT MAX(T2.model_year) AS \"year\", T1.country FROM production AS T1 JOIN data AS T2 ON T1.ID = T2.ID WHERE T1.country = 'Europe' GROUP BY T1.country ORDER BY T1.country ASC LIMIT 1;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.model_year"
+      },
+      {
+        "question": "Calculate the percentage of the employees who are Editor or Designer?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.job_id) FROM employee AS T1 INNER JOIN jobs AS T2 ON T1.job_id = T2.job_id",
+        "pred_sql": "SELECT \n    COUNT(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE NULL END) * 100 / COUNT(T2.job_id) AS PercentageOfEditorsAndDesigners\nFROM \n    employee AS T1\nJOIN \n    jobs AS T2 ON T1.job_id = T2.job_id;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many orders were shipped by the sales team with the highest amount of shipped orders in 2020? Give the name of the said sales team.",
+        "gold_sql": "SELECT COUNT(T1.OrderNumber), T2.`Sales Team` FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1",
+        "pred_sql": "SELECT DISTINCT T1.`Sales Team`,,\r\n       COUNT(T1.OrderNumber) AS `Shipped Orders`\r\nFROM `Sales Orders` AS T1\r\nJOIN `Store Locations` AS T2 ON T1._StoreID = T2.StoreID\r\nWHERE STRFTIME('%Y', T1.ShipDate) = '20'\r\nGROUP BY T1.`Sales Team`\r\nORDER BY T1.`Shipped Orders` DESC LIMIT 1;",
+        "match": false,
+        "reason": "exec_error: near \",\": syntax error"
+      },
+      {
+        "question": "Among the geographic ID which has 33.658K of inhabitants, describe the education, occupation and age of female widow.",
+        "gold_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed'",
+        "pred_sql": "SELECT \r\n    C.EducationNum,\r\n    C.MaritalStatus,\r\n    C.Age\r\nFROM \r\n    Customers C\r\nJOIN Demog D ON C.GEOID = D.GEOID\r\nWHERE \r\n    D.INHABITANTS_K = 33.658 AND\r\n    C.SEX = 'Female' AND\r\n    C.MARITAL_STATUS = 'Widowed';",
+        "match": false,
+        "reason": "exec_error: no such column: C.MaritalStatus"
+      },
+      {
+        "question": "State the category of the label that represented the behavior category of app id 4955831798976240000.",
+        "gold_sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000",
+        "pred_sql": "SELECT T1.category FROM label_categories AS T1 JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the maximum acceleration of a car with price over $40000?",
+        "gold_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000",
+        "pred_sql": "SELECT MAX(data.acceleration) AS max_acceleration\nFROM data\nWHERE data.price > 40000;",
+        "match": false,
+        "reason": "exec_error: no such column: data.price"
+      },
+      {
+        "question": "What are the genres of games published by the publisher with an ID of 464?",
+        "gold_sql": "SELECT DISTINCT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id INNER JOIN game_publisher AS T3 ON T1.id = T3.game_id WHERE T3.publisher_id = 464",
+        "pred_sql": "SELECT T1.genre_name\r\nFROM game AS T1\nJOIN game_publisher AS T2 ON T1.id = T2.game_id\nJOIN publisher AS T3 ON T2.publisher_id = T3.id\nWHERE T3.id = 464;",
+        "match": false,
+        "reason": "exec_error: no such column: T1.genre_name"
+      },
+      {
+        "question": "Tell the name of the shipper company for the order No.10585.",
+        "gold_sql": "SELECT T2.CompanyName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipVia = T2.ShipperID WHERE T1.OrderID = 10585",
+        "pred_sql": "SELECT T2.ShipperName FROM Orders AS T1 JOIN Customers AS T3 ON T1.CustomerID = T3.CustomerID JOIN Shippers AS T4 ON T1.ShipperID = T4.ShipperID WHERE T1.OrderID = '10585';",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "Provide the allergen of the Dominican patient named Dirk Languish.",
+        "gold_sql": "SELECT T1.DESCRIPTION FROM allergies AS T1 INNER JOIN patients AS T2 ON T1.PATIENT = T2.patient WHERE T2.first = 'Dirk' AND T2.last = 'Langosh' AND T2.ethnicity = 'dominican'",
+        "pred_sql": "SELECT DISTINCT A.DESCRIPTION AS ALLERGY\r\nFROM allergies A\r\nJOIN patients P ON A.PATIENT = P.patient\r\nWHERE P.prefix = 'D' AND P.first = 'Dirk' AND P.last = 'Languish';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the seafoods, how many of them have an order quantity of more than 50?",
+        "gold_sql": "SELECT COUNT(T1.ProductID) FROM Products AS T1 INNER JOIN `Order Details` AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50",
+        "pred_sql": "SELECT COUNT(DISTINCT O.OrderID) AS NumberOfSeafoodOrders\r\nFROM Orders O\r\nJOIN OrderDetails OD ON O.OrderID = OD.OrderID\r\nJOIN Products P ON OD.ProductID = P.ProductID\r\nWHERE P.CategoryID IN (\r\n    SELECT C.CategoryID\r\n    FROM Categories C\r\n    WHERE C.CategoryName = 'Seafood'\r\n) AND OD.Quantity > 50;",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "How many Catalan language wikipedia pages have between 1000 to 2000 number of different words?",
+        "gold_sql": "SELECT COUNT(pid) FROM pages WHERE words BETWEEN 1000 AND 2000",
+        "pred_sql": "SELECT COUNT(DISTINCT p.page)\nFROM pages p\nJOIN langs l ON p.lid = l.lid\nWHERE l.lang = 'ca' AND p.words >= 1000 AND p.words <= 2000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Other than \"stage directions\", what is the name of the character that appeared 5 times in \"the sea-coast\"?",
+        "gold_sql": "SELECT T.CharName FROM ( SELECT T3.CharName, COUNT(T3.id) AS num FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T2.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' AND T1.chapter_id = 18709 GROUP BY T3.id, T3.CharName ) AS T WHERE T.num = 5",
+        "pred_sql": "SELECT DISTINCT c.CharName\nFROM paragraphs p\nJOIN chapters ch ON p.chapter_id = ch.id\nJOIN characters c ON p.character_id = c.id\nWHERE ch.Description = 'The sea-coast.'\nGROUP BY c.id\nHAVING COUNT(p.id) = 5;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many types of tax did the sales happen in Quebec have?",
+        "gold_sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec'",
+        "pred_sql": "CREATE TABLE SalesTerritoryHistory\n(\n    BusinessEntityID INTEGER                             not null,\n    TerritoryID      INTEGER                             not null,\n    StartDate        DATETIME                            not null,\n    EndDate          DATETIME,\n    rowguid          TEXT                         not null\n        unique,\n    ModifiedDate     DATETIME default CURRENT_TIMESTAMP not null,\n    primary key (BusinessEntityID, StartDate, TerritoryID),\n    foreign key (BusinessEntityID) references SalesPerson(BusinessEntityID),\n    foreign key (TerritoryID) references SalesTerritory(TerritoryID)\n);",
+        "match": false,
+        "reason": "exec_error: table SalesTerritoryHistory already exists"
+      },
+      {
+        "question": "What is the runtime of the movie starred by Jackie Chan with a rating greater than 7?",
+        "gold_sql": "SELECT T1.Runtime FROM movie AS T1 INNER JOIN characters AS T2 ON T1.MovieID = T2.MovieID INNER JOIN actor AS T3 ON T3.ActorID = T2.ActorID WHERE T3.Name = 'Jackie Chan' AND T1.Rating > 7",
+        "pred_sql": "SELECT m.Runtime\r\nFROM movie m\r\nJOIN characters c ON m.MovieID = c.MovieID AND m.Rating > 7\r\nJOIN actor a ON c.ActorID = a.ActorID\r\nWHERE a.Name = 'Jackie Chan';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the store and inventory ID of the film with the longest duration?",
+        "gold_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1",
+        "pred_sql": "SELECT i.store_id, i.inventory_id\r\nFROM inventory i\r\nWHERE i.length = (\r\n    SELECT MAX(f.length)\r\n    FROM film f\r\n);",
+        "match": false,
+        "reason": "exec_error: no such column: i.length"
+      },
+      {
+        "question": "Among the American casts, how many were uncredited on episode ID tt0629228?",
+        "gold_sql": "SELECT COUNT(T1.person_id) FROM Credit AS T1 INNER JOIN Person AS T2 ON T2.person_id = T1.person_id WHERE T1.episode_id = 'tt0629228' AND T1.category = 'Cast' AND T1.credited = 'false' AND T2.birth_country = 'USA'",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.person_id) AS count_uncredited\nFROM Credit AS T1\nJOIN Person AS T2 ON T1.person_id = T2.person_id\nWHERE T2.birth_country = 'USA' AND T1.category = 'Cast' AND T1.credited = 'No';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "When was Lebowskis not opened?",
+        "gold_sql": "SELECT DISTINCT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T1.name = 'Lebowskis' AND (T2.open IS NULL OR T2.open = 0)",
+        "pred_sql": "SELECT MIN(date) FROM historical WHERE open IS NULL AND coin_id IN (SELECT coin_id FROM coins WHERE name = 'Lebowskis') LIMIT 1;",
+        "match": false,
+        "reason": "mismatch (gold=0 rows, pred=1 rows)"
+      },
+      {
+        "question": "Calculate the average number of different words that appear on all pages whose title begins with A.",
+        "gold_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%'",
+        "pred_sql": "SELECT AVG(T3.words) AS avg_different_words FROM (\n    SELECT T1.title, SUM(T4.wid) AS words\n    FROM pages AS T1\n    JOIN pages_words AS T2 ON T1.pid = T2.pid\n    JOIN words AS T3 ON T2.wid = T3.wid\n    GROUP BY T1.title\n) AS subquery\nWHERE subquery.title LIKE 'A%';",
+        "match": false,
+        "reason": "exec_error: no such column: T4.wid"
+      },
+      {
+        "question": "What is the percentage of female clients in the Middle Atlantic?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN T1.sex = 'Female' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.sex) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T2.division = 'South Atlantic'",
+        "pred_sql": "SELECT \n    COUNT(CASE WHEN T3.sex = 'Female' THEN 1 ELSE NULL END) / COUNT(T3.district_id) AS Percentage_FemaleClients\nFROM \n    client AS T1\nJOIN \n    district AS T2 ON T1.district_id = T2.district_id\nJOIN \n    state AS T3 ON T2.state_abbrev = T3.State\nWHERE \n    T2.division = 'Middle Atlantic';",
+        "match": false,
+        "reason": "exec_error: no such column: T3.district_id"
+      },
+      {
+        "question": "What are the titles and categories of all the podcasts with a review that has \"Absolutely fantastic\" in it?",
+        "gold_sql": "SELECT T2.title, T1.category FROM categories AS T1 INNER JOIN podcasts AS T2 ON T2.podcast_id = T1.podcast_id INNER JOIN reviews AS T3 ON T3.podcast_id = T2.podcast_id WHERE T3.content LIKE '%Absolutely fantastic%'",
+        "pred_sql": "SELECT p.title, c.category FROM podcasts p JOIN categories c ON p.podcast_id = c.podcast_id WHERE p.title IN (SELECT DISTINCT T1.title FROM reviews AS T1 INNER JOIN categories AS T2 ON T1.podcast_id = T2.podcast_id AND T1.content LIKE '%Absolutely fantastic%' GROUP BY T1.podcast_id) ORDER BY p.title;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the prevalence percentage of condition no. 64859006?",
+        "gold_sql": "SELECT DISTINCT T1.\"PREVALENCE PERCENTAGE\" FROM all_prevalences AS T1 INNER JOIN conditions AS T2 ON lower(T1.ITEM) = lower(T2.DESCRIPTION) WHERE T2.code = '64859006'",
+        "pred_sql": "SELECT AVG(`PREVALENCE PERCENTAGE`) AS `prevalence_percentage`\nFROM all_prevalences\nWHERE ITEM = 'condition' AND CODE = '64859006';",
+        "match": false,
+        "reason": "exec_error: no such column: CODE"
+      },
+      {
+        "question": "Please write down the footnote descriptions of Albania in 1981.",
+        "gold_sql": "SELECT DISTINCT T1.Description FROM FootNotes AS T1 INNER JOIN Country AS T2 ON T1.Countrycode = T2.CountryCode WHERE T1.Year = 'YR1981' AND T2.ShortName = 'Albania'",
+        "pred_sql": "SELECT T1.Description FROM Country AS T1 \nJOIN Footnotes AS T2 ON T1.Countrycode = T2.Countrycode AND T1.Seriescode = T2.Seriescode \nWHERE T1.Countryname = 'Albania' AND T2.Year = '1981';",
+        "match": false,
+        "reason": "exec_error: no such column: T1.Description"
+      },
+      {
+        "question": "Lists all genes by identifier number located in the cytoplasm and whose function is metabolism.",
+        "gold_sql": "SELECT DISTINCT GeneID FROM Genes WHERE Localization = 'cytoplasm' AND Function = 'METABOLISM'",
+        "pred_sql": "SELECT DISTINCT G.*\nFROM Genes G\nJOIN Classification C ON G.GeneID = C.GeneID\nWHERE G.Function = 'metabolism' AND C.Localization = 'cytoplasm';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List the actor's last name that starred the film with the description of \"A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies\".",
+        "gold_sql": "SELECT T1.last_name FROM actor AS T1 INNER JOIN film_actor AS T2 ON T1.actor_id = T2.actor_id INNER JOIN film AS T3 ON T2.film_id = T3.film_id WHERE T3.description = 'A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies'",
+        "pred_sql": "SELECT DISTINCT T1.last_name FROM actor AS T1 JOIN film_actor AS T2 ON T1.actor_id = T2.actor_id WHERE T2.film_id IN (\r\n    SELECT film_id FROM film WHERE description LIKE '%Thoughtful% Drama% Composer% Feminist% Secret% Agent% Canadian% Rockies%'\r\n);",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the average annual revenue of customers who have shipment weight of less than 65000 pounds?",
+        "gold_sql": "SELECT AVG(T1.annual_revenue) FROM customer AS T1 INNER JOIN shipment AS T2 ON T1.cust_id = T2.cust_id WHERE T2.weight < 65000",
+        "pred_sql": "SELECT AVG(customer.annual_revenue) AS avg_annual_revenue\nFROM customer\nJOIN shipment ON customer.cust_id = shipment.cust_id\nWHERE shipment.weight < 65000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Give the number of students who have payment due.",
+        "gold_sql": "SELECT COUNT(name) FROM no_payment_due WHERE bool = 'pos'",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.name) AS num_students\r\nFROM enrolled AS T1\r\nJOIN no_payment_due AS T2 ON T1.name = T2.name AND T2.bool = 'pos';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "The product 'Mozzarella di Giovanni' belongs in which category? Include the category's description as well.",
+        "gold_sql": "SELECT T2.CategoryName, T2.Description FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID WHERE T1.ProductName = 'Mozzarella di Giovanni'",
+        "pred_sql": "SELECT C.CategoryName, Cs.Description FROM Categories AS C\r\nJOIN Products AS P ON C.CategoryID = P.CategoryID\r\nWHERE P.ProductName = 'Mozzarella di Giovanni';",
+        "match": false,
+        "reason": "exec_error: no such column: Cs.Description"
+      },
+      {
+        "question": "What is the average number of passengers carried via air transport per year by Bulgaria between 1970 to 1980? Indicate the country's system of trade.",
+        "gold_sql": "SELECT AVG(T1.Value), T2.SystemOfTrade FROM Indicators AS T1 INNER JOIN Country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T1.IndicatorName = 'Air transport, passengers carried' AND T1.Year >= 1970 AND T1.Year < 1981 AND T1.CountryName = 'Bulgaria'",
+        "pred_sql": "SELECT AVG(T3.Value) AS AveragePassengersPerYear\nFROM Indicators AS T1\nJOIN Country AS T2 ON T1.CountryCode = T2.CountryCode\nWHERE T1.IndicatorName = 'Air transport, passengers carried'\nAND T2.CountryName = 'Bulgaria'\nAND T1.Year BETWEEN 1970 AND 1980\nGROUP BY T2.SystemOfTrade;",
+        "match": false,
+        "reason": "exec_error: no such column: T3.Value"
+      },
+      {
+        "question": "Calculate the average of authors for each paper from the year of 1990 to 2000.",
+        "gold_sql": "SELECT CAST(COUNT(DISTINCT T2.AuthorId) AS REAL) / COUNT(DISTINCT T1.Title) FROM Paper AS T1 INNER JOIN PaperAuthor AS T2 ON T1.Id = T2.PaperId WHERE T1.Year BETWEEN 1990 AND 2000",
+        "pred_sql": "SELECT \n    P.Id AS PaperId,\n    AVG(A.Name) AS AverageAuthors\nFROM \n    Paper P\nJOIN (\n    SELECT \n        PaperId,\n        COUNT(DISTINCT AuthorId) AS TotalAuthors\n    FROM \n        PaperAuthor\n    GROUP BY \n        PaperId\n) PA ON P.Id = PA.PaperId\nGROUP BY \n    P.Id;",
+        "match": false,
+        "reason": "exec_error: no such column: A.Name"
+      },
+      {
+        "question": "What is The simpson 20s: Season 20 average awards winning rate?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN result = 'Winner' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(award) AS rate FROM Award;",
+        "pred_sql": "SELECT AVG(CASE WHEN T1.result = 'winner' THEN 1 ELSE 0 END) AS avg_winning_rate FROM Award AS T1 JOIN Episode AS T2 ON T1.episode_id = T2.episode_id WHERE T2.season = 20;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the status of payment of student 124?",
+        "gold_sql": "SELECT `bool` FROM no_payment_due WHERE name = 'student124'",
+        "pred_sql": "SELECT T3.bool AS status\r\nFROM enrolled AS T1\r\nJOIN no_payment_due AS T2 ON T1.name = T2.name AND T1.school = 'student124'\r\nJOIN bool AS T3 ON T2.bool = T3.name\r\nWHERE T1.name = 'student124';",
+        "match": false,
+        "reason": "exec_error: no such column: T3.bool"
+      },
+      {
+        "question": "What is the id of the project that has the highest optional tip? Indicate the names of the resources that were requested.",
+        "gold_sql": "SELECT T1.projectid, T1.item_name FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid ORDER BY T2.total_price_including_optional_support - T2.total_price_excluding_optional_support DESC LIMIT 1",
+        "pred_sql": "SELECT T1.projectid, T2.item_name\r\nFROM projects AS T1\r\nJOIN donations AS T3 ON T1.projectid = T3.projectid\r\nWHERE T3.donation_included_optional_support > 0\r\nORDER BY T3.total_price_including_optional_support - T3.total_price_excluding_optional_support DESC\r\nLIMIT 1;",
+        "match": false,
+        "reason": "exec_error: no such column: T2.item_name"
+      },
+      {
+        "question": "Among the flights operated by American Airlines Inc., how many of them were scheduled to land in New York?",
+        "gold_sql": "SELECT SUM(CASE WHEN T2.DEST = 'JFK' THEN 1 ELSE 0 END) AS count FROM Airports AS T1 INNER JOIN Airlines AS T2 ON T1.Code = T2.DEST INNER JOIN `Air Carriers` AS T3 ON T2.OP_CARRIER_AIRLINE_ID = T3.Code WHERE T3.Description = 'American Airlines Inc.: AA'",
+        "pred_sql": "SELECT COUNT(*) AS FlightCount\r\nFROM Airlines\r\nWHERE OP_CARRIER_AIRLINE_ID IN (\r\n    SELECT DISTINCT OP_CARRIER_AIRLINE_ID\r\n    FROM Airlines\r\n    WHERE DEST = 1 AND DEST_CITY_MARKET_ID = 234\r\n) AND OP_CARRIER_NAME LIKE '%American Airlines Inc.%';",
+        "match": false,
+        "reason": "exec_error: no such column: OP_CARRIER_NAME"
+      },
+      {
+        "question": "How many times did Yuvraj Singh receive the Man of the Match award?",
+        "gold_sql": "SELECT SUM(CASE WHEN T2.Player_Name = 'Yuvraj Singh' THEN 1 ELSE 0 END) FROM Match AS T1 INNER JOIN Player AS T2 ON T2.Player_Id = T1.Man_of_the_Match",
+        "pred_sql": "SELECT COUNT(*) AS NumberOfTimesAwarded\nFROM Match\nJOIN Player ON Match.Match_Winner = Player.Player_Id\nWHERE Player_Name = 'Yuvraj Singh' AND Man_of_the_Match IS NOT NULL;",
+        "match": false,
+        "reason": "mismatch (gold=1 rows, pred=1 rows)"
+      },
+      {
+        "question": "From 1962 to 2011, how many coaches received both NBA and ABA awards?",
+        "gold_sql": "SELECT COUNT(DISTINCT coachID) FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'ABA Coach of the Year' AND coachID IN ( SELECT coachID FROM awards_coaches WHERE year BETWEEN 1962 AND 2011 AND award = 'NBA Coach of the Year' )",
+        "pred_sql": "SELECT COUNT(DISTINCT c.coachID)\nFROM coaches c\nWHERE c.year BETWEEN 1962 AND 2011\nAND c.award LIKE '%NBA%'\nINTERSECT\nSELECT DISTINCT c.coachID\nFROM coaches c\nWHERE c.year BETWEEN 1962 AND 2011\nAND c.award LIKE '%ABA%';",
+        "match": false,
+        "reason": "exec_error: no such column: c.award"
+      },
+      {
+        "question": "Among the widowed female customers, give the income of those who has an level of education of 5 and below.",
+        "gold_sql": "SELECT INCOME_K FROM Demog WHERE GEOID IN ( SELECT GEOID FROM Customers WHERE EDUCATIONNUM < 5 AND SEX = 'Female' AND MARITAL_STATUS = 'Widowed' )",
+        "pred_sql": "SELECT T1.INCOME_K\r\nFROM Customers AS T1\r\nJOIN Demog AS T2 ON T1.GEOID = T2.GEOID\r\nWHERE T1.SEX = 'Female'\r\n  AND T1.MARITAL_STATUS = 'Widowed'\r\n  AND T1.EDUCATIONNUM <= 5;",
+        "match": false,
+        "reason": "exec_error: no such column: T1.INCOME_K"
+      },
+      {
+        "question": "In Sub-Saharan Africa, how many female out-of-school children of primary school age are there in the country with the higest number of female out-of-school children of primary school age? Indicate the year of when it was recorded.",
+        "gold_sql": "SELECT MAX(T1.value), T1.year FROM indicators AS T1 INNER JOIN country AS T2 ON T1.CountryCode = T2.CountryCode WHERE T2.Region = 'Sub-Saharan Africa' AND T1.IndicatorName = 'Out-of-school children of primary school age, female (number)'",
+        "pred_sql": "SELECT T1.CountryName, T1.Year, T3.Value\r\nFROM Country AS T1\r\nJOIN Indicators AS T2 ON T1.CountryCode = T2.CountryCode\r\nWHERE T1.Region = 'Sub-Saharan Africa'\r\nGROUP BY T1.CountryName, T1.Year\r\nORDER BY T2.Value DESC\r\nLIMIT 1;",
+        "match": false,
+        "reason": "exec_error: no such column: T1.CountryName"
+      },
+      {
+        "question": "Among the shipments done by Sue Newell, how many of them are for S K L Enterprises Inc?",
+        "gold_sql": "SELECT COUNT(*) FROM customer AS T1 INNER JOIN shipment AS T2 ON T1.cust_id = T2.cust_id INNER JOIN driver AS T3 ON T3.driver_id = T2.driver_id WHERE T1.cust_name = 'S K L Enterprises Inc' AND T3.first_name = 'Sue' AND T3.last_name = 'Newell'",
+        "pred_sql": "SELECT COUNT(*) AS num_shipments\r\nFROM shipment s\r\nJOIN customer c ON s.cust_id = c.cust_id\r\nWHERE c.cust_name LIKE 'S%K%L%Entertainment Inc';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "In the schools donated by the project of the resources provided by ABC School Supply, how many schools are public magnet schools?",
+        "gold_sql": "SELECT COUNT(T2.schoolid) FROM resources AS T1 INNER JOIN projects AS T2 ON T1.projectid = T2.projectid WHERE T2.school_magnet = 't' AND T1.vendor_name = 'ABC School Supply'",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.projectid) AS num_schools\nFROM essays AS T1\nJOIN projects AS T2 ON T1.projectid = T2.projectid\nJOIN resources AS T3 ON T1.projectid = T3.projectid\nWHERE T2.teacher_magnet = 't' AND T3.vendor_name = 'ABC School Supply';",
+        "match": false,
+        "reason": "exec_error: no such column: T2.teacher_magnet"
+      },
+      {
+        "question": "Among the books published in 2004, list the name of the publisher of books with number of pages greater than 70% of the average number of pages of all books.",
+        "gold_sql": "SELECT T1.title, T2.publisher_name FROM book AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.publisher_id WHERE STRFTIME('%Y', T1.publication_date) = '2004' AND T1.num_pages * 100 > ( SELECT AVG(num_pages) FROM book ) * 70",
+        "pred_sql": "SELECT DISTINCT p.publisher_name\r\nFROM publisher p\r\nJOIN book b ON p.publisher_id = b.publisher_id\r\nWHERE YEAR(b.publication_date) = 2004 AND b.num_pages > AVG(b.num_pages) * 0.7;",
+        "match": false,
+        "reason": "exec_error: no such function: YEAR"
+      },
+      {
+        "question": "Calculate the average usage of each bike in the third quarter of year 2013. Find the average wind direction within the same period.",
+        "gold_sql": "SELECT AVG(T1.duration), AVG(T2.wind_dir_degrees) FROM trip AS T1 INNER JOIN weather AS T2 ON T2.zip_code = T1.zip_code WHERE SUBSTR(CAST(T2.date AS TEXT), 1, INSTR(T2.date, '/') - 1) IN ('7', '8', '9') AND SUBSTR(CAST(T2.date AS TEXT), -4) = '2013'",
+        "pred_sql": "SELECT AVG(T3.duration) AS avg_duration, AVG(T4.wind_dir_degrees) AS avg_wind_direction\r\nFROM trip AS T1\r\nJOIN status AS T2 ON T1.bike_id = T2.station_id\r\nJOIN weather AS T3 ON T1.end_date LIKE '2013-07-%' OR T1.end_date LIKE '2013-08-%' OR T1.end_date LIKE '2013-09-%'\r\nJOIN weather AS T4 ON T1.start_date LIKE '2013-07-%' OR T1.start_date LIKE '2013-08-%' OR T1.start_date LIKE '2013-09-%'\r\nWHERE STRFTIME('%Y', T1.start_date) = '2013' AND STRFTIME('%m', T1.start_date) IN ('07', '08', '09')\r\nGROUP BY T1.end_date;",
+        "match": false,
+        "reason": "exec_error: no such column: T3.duration"
+      },
+      {
+        "question": "State the most popular movie? When was it released and who is the director for the movie?",
+        "gold_sql": "SELECT movie_title, movie_release_year, director_name FROM movies ORDER BY movie_popularity DESC LIMIT 1",
+        "pred_sql": "SELECT \n    m.movie_title AS 'Most Popular Movie',\n    m.movie_release_year,\n    d.director_name\nFROM \n    movies m\nJOIN (\n    SELECT \n        movie_id,\n        max(popularity) AS popularity\n    FROM \n        movies\n    GROUP BY \n        movie_id\n) mm ON m.movie_id = mm.movie_id\nJOIN directors d ON m.director_id = d.director_id;",
+        "match": false,
+        "reason": "exec_error: no such table: directors"
+      },
+      {
+        "question": "What are the keywords of the episodes which have the air date in 2008?",
+        "gold_sql": "SELECT T2.keyword FROM Episode AS T1 INNER JOIN Keyword AS T2 ON T1.episode_id = T2.episode_id WHERE SUBSTR(T1.air_date, 1, 4) = '2008';",
+        "pred_sql": "SELECT DISTINCT T1.keyword\r\nFROM Keyword AS T1\r\nJOIN Episode AS T2 ON T1.episode_id = T2.episode_id\r\nWHERE T2.air_date LIKE '2008%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many venues are located at Centurion, South Africa?",
+        "gold_sql": "SELECT COUNT(T1.Venue_name) FROM Venue AS T1 INNER JOIN City AS T2 ON T1.City_Id = T2.City_Id INNER JOIN Country AS T3 ON T2.Country_Id = T3.Country_Id WHERE T3.country_name = 'South Africa' AND T2.city_name = 'Centurion'",
+        "pred_sql": "SELECT COUNT(DISTINCT V.Venue_Id) AS Venue_Count\nFROM Venue V\nJOIN City C ON V.City_Id = C.City_Id\nWHERE C.Country_Name = 'South Africa' AND C.City_Name LIKE '%Centurion%';",
+        "match": false,
+        "reason": "exec_error: no such column: C.Country_Name"
+      },
+      {
+        "question": "Who got the Man of the Series Award in 2010?",
+        "gold_sql": "SELECT T1.Player_Name FROM Player AS T1 INNER JOIN Match AS T2 ON T2.Man_of_the_Match = T1.Player_Id INNER JOIN Season AS T3 ON T3.Season_Id = T2.Season_Id WHERE T3.Season_Year = 2010 GROUP BY T1.Player_Name",
+        "pred_sql": "SELECT DISTINCT P.Player_Name\nFROM Player AS P\nJOIN Match AS M ON P.Player_Id = M.Match_Winner\nWHERE M.Season_Year = 2010 AND M.Mano_of_the_Match IS NOT NULL;",
+        "match": false,
+        "reason": "exec_error: no such column: M.Season_Year"
+      },
+      {
+        "question": "Who is the oldest player?",
+        "gold_sql": "SELECT Player_Name FROM Player ORDER BY DOB ASC LIMIT 1",
+        "pred_sql": "SELECT Player_Name FROM Player ORDER BY DOB ASC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List the name of the players born between 1970 and 1990 in descending order of age.",
+        "gold_sql": "SELECT Player_Name FROM Player WHERE DOB BETWEEN '1970-01-01' AND '1990-12-31' ORDER BY DOB DESC",
+        "pred_sql": "SELECT p.Player_Name\r\nFROM Player p\nWHERE p.DOB BETWEEN '1970-01-01' AND '1990-12-31'\nORDER BY DATEDIFF(YEAR, p.DOB, GETDATE()) DESC;",
+        "match": false,
+        "reason": "exec_error: no such column: YEAR"
+      },
+      {
+        "question": "How many events were held at coordinate 97,40?",
+        "gold_sql": "SELECT COUNT(event_id) FROM `events` WHERE latitude = 40 AND longitude = 97",
+        "pred_sql": "SELECT COUNT(DISTINCT event_id) AS event_count\nFROM events\nWHERE longitude = 97 AND latitude = 40;",
+        "match": true,
+        "reason": "match"
+      }
+    ],
+    "claude": [
+      {
+        "question": "How many sales people managed to sell Headlights - Weatherproof?",
+        "gold_sql": "SELECT COUNT(T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof'",
+        "pred_sql": "SELECT COUNT(DISTINCT T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "List all the socks products.",
+        "gold_sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks'",
+        "pred_sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Which year did Europe produce the most cars?",
+        "gold_sql": "SELECT T1.model_year FROM production AS T1 INNER JOIN country AS T2 ON T1.country = T2.origin WHERE T2.country = 'Europe' GROUP BY T1.model_year ORDER BY COUNT(T1.model_year) DESC LIMIT 1",
+        "pred_sql": "SELECT T1.model_year FROM production AS T1 INNER JOIN country AS T2 ON T1.country = T2.origin WHERE T2.country = 'Europe' GROUP BY T1.model_year ORDER BY COUNT(T1.model_year) DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the percentage of the employees who are Editor or Designer?",
+        "gold_sql": "SELECT CAST(SUM(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.job_id) FROM employee AS T1 INNER JOIN jobs AS T2 ON T1.job_id = T2.job_id",
+        "pred_sql": "SELECT CAST(SUM(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.job_id) FROM employee AS T1 INNER JOIN jobs AS T2 ON T1.job_id = T2.job_id;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many orders were shipped by the sales team with the highest amount of shipped orders in 2020? Give the name of the said sales team.",
+        "gold_sql": "SELECT COUNT(T1.OrderNumber), T2.`Sales Team` FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1",
+        "pred_sql": "SELECT COUNT(T1.OrderNumber), T2.`Sales Team` FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the geographic ID which has 33.658K of inhabitants, describe the education, occupation and age of female widow.",
+        "gold_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed'",
+        "pred_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "State the category of the label that represented the behavior category of app id 4955831798976240000.",
+        "gold_sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000",
+        "pred_sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the maximum acceleration of a car with price over $40000?",
+        "gold_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000",
+        "pred_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What are the genres of games published by the publisher with an ID of 464?",
+        "gold_sql": "SELECT DISTINCT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id INNER JOIN game_publisher AS T3 ON T1.id = T3.game_id WHERE T3.publisher_id = 464",
+        "pred_sql": "SELECT DISTINCT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id INNER JOIN game_publisher AS T3 ON T1.id = T3.game_id WHERE T3.publisher_id = 464;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Tell the name of the shipper company for the order No.10585.",
+        "gold_sql": "SELECT T2.CompanyName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipVia = T2.ShipperID WHERE T1.OrderID = 10585",
+        "pred_sql": "SELECT T2.ShipperName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipperID = T2.ShipperID WHERE T1.OrderID = 10585;",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "Provide the allergen of the Dominican patient named Dirk Languish.",
+        "gold_sql": "SELECT T1.DESCRIPTION FROM allergies AS T1 INNER JOIN patients AS T2 ON T1.PATIENT = T2.patient WHERE T2.first = 'Dirk' AND T2.last = 'Langosh' AND T2.ethnicity = 'dominican'",
+        "pred_sql": "SELECT T1.DESCRIPTION FROM allergies AS T1 INNER JOIN patients AS T2 ON T1.PATIENT = T2.patient WHERE T2.first = 'Dirk' AND T2.last = 'Langosh' AND T2.ethnicity = 'dominican';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the seafoods, how many of them have an order quantity of more than 50?",
+        "gold_sql": "SELECT COUNT(T1.ProductID) FROM Products AS T1 INNER JOIN `Order Details` AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.ProductID) FROM Products AS T1 INNER JOIN OrderDetails AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50;",
+        "match": null,
+        "reason": "gold_failed"
+      },
+      {
+        "question": "How many Catalan language wikipedia pages have between 1000 to 2000 number of different words?",
+        "gold_sql": "SELECT COUNT(pid) FROM pages WHERE words BETWEEN 1000 AND 2000",
+        "pred_sql": "SELECT COUNT(p.pid) FROM pages AS p INNER JOIN langs AS l ON p.lid = l.lid WHERE l.lang = 'ca' AND p.words BETWEEN 1000 AND 2000;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Other than \"stage directions\", what is the name of the character that appeared 5 times in \"the sea-coast\"?",
+        "gold_sql": "SELECT T.CharName FROM ( SELECT T3.CharName, COUNT(T3.id) AS num FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T2.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' AND T1.chapter_id = 18709 GROUP BY T3.id, T3.CharName ) AS T WHERE T.num = 5",
+        "pred_sql": "SELECT T3.CharName FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T2.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' GROUP BY T3.id, T3.CharName HAVING COUNT(T3.id) = 5;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "How many types of tax did the sales happen in Quebec have?",
+        "gold_sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec'",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the runtime of the movie starred by Jackie Chan with a rating greater than 7?",
+        "gold_sql": "SELECT T1.Runtime FROM movie AS T1 INNER JOIN characters AS T2 ON T1.MovieID = T2.MovieID INNER JOIN actor AS T3 ON T3.ActorID = T2.ActorID WHERE T3.Name = 'Jackie Chan' AND T1.Rating > 7",
+        "pred_sql": "SELECT T1.Runtime FROM movie AS T1 INNER JOIN characters AS T2 ON T1.MovieID = T2.MovieID INNER JOIN actor AS T3 ON T3.ActorID = T2.ActorID WHERE T3.Name = 'Jackie Chan' AND T1.Rating > 7;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the store and inventory ID of the film with the longest duration?",
+        "gold_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1",
+        "pred_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1;",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Among the American casts, how many were uncredited on episode ID tt0629228?",
+        "gold_sql": "SELECT COUNT(T1.person_id) FROM Credit AS T1 INNER JOIN Person AS T2 ON T2.person_id = T1.person_id WHERE T1.episode_id = 'tt0629228' AND T1.category = 'Cast' AND T1.credited = 'false' AND T2.birth_country = 'USA'",
+        "pred_sql": "SELECT COUNT(T1.person_id) FROM Credit AS T1 INNER JOIN Person AS T2 ON T2.person_id = T1.person_id WHERE T1.episode_id = 'tt0629228' AND T1.category = 'Cast' AND T1.credited = 'false' AND T2.birth_country = 'USA';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "When was Lebowskis not opened?",
+        "gold_sql": "SELECT DISTINCT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T1.name = 'Lebowskis' AND (T2.open IS NULL OR T2.open = 0)",
+        "pred_sql": "SELECT DISTINCT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T1.name = 'Lebowskis' AND (T2.open IS NULL OR T2.open = 0);",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "Calculate the average number of different words that appear on all pages whose title begins with A.",
+        "gold_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%'",
+        "pred_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%';",
+        "match": true,
+        "reason": "match"
+      },
+      {
+        "question": "What is the percentage of female clients in the Middle Atlantic?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What are the titles and categories of all the podcasts with a review that has \"Absolutely fantastic\" in it?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is the prevalence percentage of condition no. 64859006?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Please write down the footnote descriptions of Albania in 1981.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Lists all genes by identifier number located in the cytoplasm and whose function is metabolism.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "List the actor's last name that starred the film with the description of \"A Thoughtful Drama of a Composer And a Feminist who must Meet a Secret Agent in The Canadian Rockies\".",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is the average annual revenue of customers who have shipment weight of less than 65000 pounds?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Give the number of students who have payment due.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "The product 'Mozzarella di Giovanni' belongs in which category? Include the category's description as well.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is the average number of passengers carried via air transport per year by Bulgaria between 1970 to 1980? Indicate the country's system of trade.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Calculate the average of authors for each paper from the year of 1990 to 2000.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is The simpson 20s: Season 20 average awards winning rate?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is the status of payment of student 124?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What is the id of the project that has the highest optional tip? Indicate the names of the resources that were requested.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Among the flights operated by American Airlines Inc., how many of them were scheduled to land in New York?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "How many times did Yuvraj Singh receive the Man of the Match award?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "From 1962 to 2011, how many coaches received both NBA and ABA awards?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Among the widowed female customers, give the income of those who has an level of education of 5 and below.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "In Sub-Saharan Africa, how many female out-of-school children of primary school age are there in the country with the higest number of female out-of-school children of primary school age? Indicate the year of when it was recorded.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Among the shipments done by Sue Newell, how many of them are for S K L Enterprises Inc?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "In the schools donated by the project of the resources provided by ABC School Supply, how many schools are public magnet schools?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Among the books published in 2004, list the name of the publisher of books with number of pages greater than 70% of the average number of pages of all books.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Calculate the average usage of each bike in the third quarter of year 2013. Find the average wind direction within the same period.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "State the most popular movie? When was it released and who is the director for the movie?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "What are the keywords of the episodes which have the air date in 2008?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "How many venues are located at Centurion, South Africa?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Who got the Man of the Series Award in 2010?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "Who is the oldest player?",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "List the name of the players born between 1970 and 1990 in descending order of age.",
+        "match": null,
+        "reason": "no_answer"
+      },
+      {
+        "question": "How many events were held at coordinate 97,40?",
+        "match": null,
+        "reason": "no_answer"
+      }
+    ]
+  }
+}

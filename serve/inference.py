@@ -4,6 +4,7 @@ Loads the fine-tuned model and generates SQL from natural language.
 """
 
 import sys
+import torch
 from pathlib import Path
 from threading import Lock
 
@@ -99,20 +100,25 @@ def generate_sql(
         return_tensors="pt",
     ).to(model.device)
 
-    output = model.generate(
-        input_ids=input_ids,
-        max_new_tokens=max_new_tokens,
-        temperature=temperature,
-        top_p=top_p,
-        do_sample=temperature > 0,
-        use_cache=True,
-    )
+    with torch.no_grad():
+        output = model.generate(
+            input_ids=input_ids,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_p=top_p,
+            do_sample=temperature > 0,
+            use_cache=True,
+        )
 
     # Decode only generated tokens
     response = tokenizer.decode(
         output[0][input_ids.shape[-1]:],
         skip_special_tokens=True,
     ).strip()
+
+    # Free GPU memory
+    del input_ids, output
+    torch.cuda.empty_cache()
 
     # Clean up markdown fencing if present
     response = _clean_sql(response)
@@ -158,19 +164,24 @@ def generate_corrected_sql(
         return_tensors="pt",
     ).to(model.device)
 
-    output = model.generate(
-        input_ids=input_ids,
-        max_new_tokens=max_new_tokens,
-        temperature=temperature,
-        top_p=0.95,
-        do_sample=temperature > 0,
-        use_cache=True,
-    )
+    with torch.no_grad():
+        output = model.generate(
+            input_ids=input_ids,
+            max_new_tokens=max_new_tokens,
+            temperature=temperature,
+            top_p=0.95,
+            do_sample=temperature > 0,
+            use_cache=True,
+        )
 
     response = tokenizer.decode(
         output[0][input_ids.shape[-1]:],
         skip_special_tokens=True,
     ).strip()
+
+    # Free GPU memory
+    del input_ids, output
+    torch.cuda.empty_cache()
 
     return _clean_sql(response)
 

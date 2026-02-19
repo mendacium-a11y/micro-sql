@@ -24,6 +24,7 @@ from config import (
     LORA_TARGET_MODULES,
     LR_SCHEDULER_TYPE,
     MAX_SEQ_LENGTH,
+    MAX_STEPS,
     NUM_TRAIN_EPOCHS,
     OPTIM,
     OUTPUT_DIR,
@@ -38,7 +39,7 @@ from config import (
 
 def main():
     parser = argparse.ArgumentParser(description="Fine-tune Qwen 2.5 1.5B for text-to-SQL")
-    parser.add_argument("--max-steps", type=int, default=-1, help="Max training steps (-1 = use epochs)")
+    parser.add_argument("--max-steps", type=int, default=MAX_STEPS, help=f"Max training steps (default: {MAX_STEPS} from config)")
     parser.add_argument("--dry-run", action="store_true", help="Run 1 step and exit")
     parser.add_argument("--resume", type=str, default=None, help="Resume from checkpoint dir")
     parser.add_argument("--wandb", action="store_true", help="Enable W&B logging")
@@ -134,7 +135,7 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     max_steps = args.max_steps
-    num_epochs = NUM_TRAIN_EPOCHS if max_steps == -1 else -1
+    num_epochs = NUM_TRAIN_EPOCHS if max_steps <= 0 else -1
 
     report_to = "wandb" if args.wandb else "none"
 

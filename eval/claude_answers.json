@@ -1,0 +1,202 @@
+[
+    {
+        "question": "How many sales people managed to sell Headlights - Weatherproof?",
+        "pred_sql": "SELECT COUNT(DISTINCT T2.SalesPersonID) FROM Products AS T1 INNER JOIN Sales AS T2 ON T1.ProductID = T2.ProductID WHERE T1.Name = 'Headlights - Weatherproof';"
+    },
+    {
+        "question": "List all the socks products.",
+        "pred_sql": "SELECT T2.ProductID FROM ProductSubcategory AS T1 INNER JOIN Product AS T2 ON T1.ProductSubcategoryID = T2.ProductSubcategoryID WHERE T1.Name = 'Socks';"
+    },
+    {
+        "question": "Which year did Europe produce the most cars?",
+        "pred_sql": "SELECT T1.model_year FROM production AS T1 INNER JOIN country AS T2 ON T1.country = T2.origin WHERE T2.country = 'Europe' GROUP BY T1.model_year ORDER BY COUNT(T1.model_year) DESC LIMIT 1;"
+    },
+    {
+        "question": "Calculate the percentage of the employees who are Editor or Designer?",
+        "pred_sql": "SELECT CAST(SUM(CASE WHEN T2.job_desc IN ('Editor', 'Designer') THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.job_id) FROM employee AS T1 INNER JOIN jobs AS T2 ON T1.job_id = T2.job_id;"
+    },
+    {
+        "question": "How many orders were shipped by the sales team with the highest amount of shipped orders in 2020? Give the name of the said sales team.",
+        "pred_sql": "SELECT COUNT(T1.OrderNumber), T2.`Sales Team` FROM `Sales Orders` AS T1 INNER JOIN `Sales Team` AS T2 ON T2.SalesTeamID = T1._SalesTeamID WHERE T1.ShipDate LIKE '%/%/20' GROUP BY T2.`Sales Team` ORDER BY COUNT(T1.OrderNumber) DESC LIMIT 1;"
+    },
+    {
+        "question": "Among the geographic ID which has 33.658K of inhabitants, describe the education, occupation and age of female widow.",
+        "pred_sql": "SELECT T1.EDUCATIONNUM, T1.OCCUPATION, T1.age FROM Customers AS T1 INNER JOIN Demog AS T2 ON T1.GEOID = T2.GEOID WHERE T2.INHABITANTS_K = 33.658 AND T1.SEX = 'Female' AND T1.MARITAL_STATUS = 'Widowed';"
+    },
+    {
+        "question": "State the category of the label that represented the behavior category of app id 4955831798976240000.",
+        "pred_sql": "SELECT T1.category FROM label_categories AS T1 INNER JOIN app_labels AS T2 ON T1.label_id = T2.label_id WHERE T2.app_id = 4955831798976240000;"
+    },
+    {
+        "question": "What is the maximum acceleration of a car with price over $40000?",
+        "pred_sql": "SELECT MAX(T1.acceleration) FROM data AS T1 INNER JOIN price AS T2 ON T1.ID = T2.ID WHERE T2.price > 40000;"
+    },
+    {
+        "question": "What are the genres of games published by the publisher with an ID of 464?",
+        "pred_sql": "SELECT DISTINCT T2.genre_name FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id INNER JOIN game_publisher AS T3 ON T1.id = T3.game_id WHERE T3.publisher_id = 464;"
+    },
+    {
+        "question": "Tell the name of the shipper company for the order No.10585.",
+        "pred_sql": "SELECT T2.ShipperName FROM Orders AS T1 INNER JOIN Shippers AS T2 ON T1.ShipperID = T2.ShipperID WHERE T1.OrderID = 10585;"
+    },
+    {
+        "question": "Provide the allergen of the Dominican patient named Dirk Languish.",
+        "pred_sql": "SELECT T1.DESCRIPTION FROM allergies AS T1 INNER JOIN patients AS T2 ON T1.PATIENT = T2.patient WHERE T2.first = 'Dirk' AND T2.last = 'Langosh' AND T2.ethnicity = 'dominican';"
+    },
+    {
+        "question": "Among the seafoods, how many of them have an order quantity of more than 50?",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.ProductID) FROM Products AS T1 INNER JOIN OrderDetails AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID WHERE T3.CategoryName = 'Seafood' AND T2.Quantity > 50;"
+    },
+    {
+        "question": "How many Catalan language wikipedia pages have between 1000 to 2000 number of different words?",
+        "pred_sql": "SELECT COUNT(p.pid) FROM pages AS p INNER JOIN langs AS l ON p.lid = l.lid WHERE l.lang = 'ca' AND p.words BETWEEN 1000 AND 2000;"
+    },
+    {
+        "question": "Other than \"stage directions\", what is the name of the character that appeared 5 times in \"the sea-coast\"?",
+        "pred_sql": "SELECT T3.CharName FROM paragraphs AS T1 INNER JOIN chapters AS T2 ON T1.chapter_id = T2.id INNER JOIN characters AS T3 ON T1.character_id = T3.id WHERE T2.Description = 'The sea-coast.' AND T3.CharName != '(stage directions)' GROUP BY T3.id, T3.CharName HAVING COUNT(T3.id) = 5;"
+    },
+    {
+        "question": "How many types of tax did the sales happen in Quebec have?",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.Name) FROM SalesTaxRate AS T1 INNER JOIN StateProvince AS T2 ON T1.StateProvinceID = T2.StateProvinceID WHERE T2.Name = 'Quebec';"
+    },
+    {
+        "question": "What is the runtime of the movie starred by Jackie Chan with a rating greater than 7?",
+        "pred_sql": "SELECT T1.Runtime FROM movie AS T1 INNER JOIN characters AS T2 ON T1.MovieID = T2.MovieID INNER JOIN actor AS T3 ON T3.ActorID = T2.ActorID WHERE T3.Name = 'Jackie Chan' AND T1.Rating > 7;"
+    },
+    {
+        "question": "What is the store and inventory ID of the film with the longest duration?",
+        "pred_sql": "SELECT T2.store_id, T2.inventory_id FROM film AS T1 INNER JOIN inventory AS T2 ON T1.film_id = T2.film_id ORDER BY T1.length DESC LIMIT 1;"
+    },
+    {
+        "question": "Among the American casts, how many were uncredited on episode ID tt0629228?",
+        "pred_sql": "SELECT COUNT(T1.person_id) FROM Credit AS T1 INNER JOIN Person AS T2 ON T2.person_id = T1.person_id WHERE T1.episode_id = 'tt0629228' AND T1.category = 'Cast' AND T1.credited = 'false' AND T2.birth_country = 'USA';"
+    },
+    {
+        "question": "When was Lebowskis not opened?",
+        "pred_sql": "SELECT DISTINCT T2.date FROM coins AS T1 INNER JOIN historical AS T2 ON T1.id = T2.coin_id WHERE T1.name = 'Lebowskis' AND (T2.open IS NULL OR T2.open = 0);"
+    },
+    {
+        "question": "Calculate the average number of different words that appear on all pages whose title begins with A.",
+        "pred_sql": "SELECT AVG(words) FROM pages WHERE title LIKE 'A%';"
+    },
+    {
+        "question": "What is the average number of votes received by episodes with a rating of 8 or more?",
+        "pred_sql": "SELECT AVG(votes) FROM Episode WHERE rating >= 8;"
+    },
+    {
+        "question": "How many products have a list price higher than the average list price?",
+        "pred_sql": "SELECT COUNT(*) FROM Product WHERE ListPrice > (SELECT AVG(ListPrice) FROM Product);"
+    },
+    {
+        "question": "Which customers have placed more than 5 orders?",
+        "pred_sql": "SELECT CustomerID, COUNT(*) AS order_count FROM Orders GROUP BY CustomerID HAVING COUNT(*) > 5;"
+    },
+    {
+        "question": "What is the total revenue generated by each product category?",
+        "pred_sql": "SELECT T3.CategoryName, SUM(T2.Quantity * T1.Price) AS total_revenue FROM Products AS T1 INNER JOIN OrderDetails AS T2 ON T1.ProductID = T2.ProductID INNER JOIN Categories AS T3 ON T1.CategoryID = T3.CategoryID GROUP BY T3.CategoryName ORDER BY total_revenue DESC;"
+    },
+    {
+        "question": "List the top 5 employees by total sales amount.",
+        "pred_sql": "SELECT T2.FirstName, T2.LastName, SUM(T1.Quantity * T3.Price) AS total_sales FROM Sales AS T1 INNER JOIN Employees AS T2 ON T1.SalesPersonID = T2.EmployeeID INNER JOIN Products AS T3 ON T1.ProductID = T3.ProductID GROUP BY T1.SalesPersonID ORDER BY total_sales DESC LIMIT 5;"
+    },
+    {
+        "question": "How many distinct countries are customers from?",
+        "pred_sql": "SELECT COUNT(DISTINCT Country) FROM Customers;"
+    },
+    {
+        "question": "Which genre has the most games?",
+        "pred_sql": "SELECT T2.genre_name, COUNT(T1.id) AS game_count FROM game AS T1 INNER JOIN genre AS T2 ON T1.genre_id = T2.id GROUP BY T2.genre_name ORDER BY game_count DESC LIMIT 1;"
+    },
+    {
+        "question": "What is the average rating of films in the 'Action' genre?",
+        "pred_sql": "SELECT AVG(T1.Rating) FROM movie AS T1 WHERE T1.Genre = 'Action';"
+    },
+    {
+        "question": "How many employees were hired after 2010?",
+        "pred_sql": "SELECT COUNT(*) FROM Employee WHERE HireDate > '2010-12-31';"
+    },
+    {
+        "question": "List all products that have never been ordered.",
+        "pred_sql": "SELECT ProductID, ProductName FROM Products WHERE ProductID NOT IN (SELECT DISTINCT ProductID FROM OrderDetails);"
+    },
+    {
+        "question": "What is the highest salary among all employees?",
+        "pred_sql": "SELECT MAX(Rate) FROM EmployeePayHistory;"
+    },
+    {
+        "question": "How many orders were placed in each month of 2019?",
+        "pred_sql": "SELECT strftime('%m', OrderDate) AS month, COUNT(*) AS order_count FROM Orders WHERE strftime('%Y', OrderDate) = '2019' GROUP BY month ORDER BY month;"
+    },
+    {
+        "question": "Which supplier provides the most products?",
+        "pred_sql": "SELECT T2.SupplierName, COUNT(T1.ProductID) AS product_count FROM Products AS T1 INNER JOIN Suppliers AS T2 ON T1.SupplierID = T2.SupplierID GROUP BY T1.SupplierID ORDER BY product_count DESC LIMIT 1;"
+    },
+    {
+        "question": "What percentage of customers are from Germany?",
+        "pred_sql": "SELECT CAST(SUM(CASE WHEN Country = 'Germany' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM Customers;"
+    },
+    {
+        "question": "Which actors have appeared in more than 10 films?",
+        "pred_sql": "SELECT T2.first_name, T2.last_name, COUNT(T1.film_id) AS film_count FROM film_actor AS T1 INNER JOIN actor AS T2 ON T1.actor_id = T2.actor_id GROUP BY T1.actor_id HAVING COUNT(T1.film_id) > 10 ORDER BY film_count DESC;"
+    },
+    {
+        "question": "What is the total amount paid by each customer?",
+        "pred_sql": "SELECT customer_id, SUM(amount) AS total_paid FROM payment GROUP BY customer_id ORDER BY total_paid DESC;"
+    },
+    {
+        "question": "How many films are rated 'PG-13'?",
+        "pred_sql": "SELECT COUNT(*) FROM film WHERE rating = 'PG-13';"
+    },
+    {
+        "question": "Which city has the most customers?",
+        "pred_sql": "SELECT City, COUNT(*) AS customer_count FROM Customers GROUP BY City ORDER BY customer_count DESC LIMIT 1;"
+    },
+    {
+        "question": "What is the average price of products by category?",
+        "pred_sql": "SELECT T2.CategoryName, AVG(T1.Price) AS avg_price FROM Products AS T1 INNER JOIN Categories AS T2 ON T1.CategoryID = T2.CategoryID GROUP BY T2.CategoryName ORDER BY avg_price DESC;"
+    },
+    {
+        "question": "How many orders have a freight charge greater than $100?",
+        "pred_sql": "SELECT COUNT(*) FROM SalesOrderHeader WHERE Freight > 100;"
+    },
+    {
+        "question": "Which employee has handled the most orders?",
+        "pred_sql": "SELECT T2.FirstName, T2.LastName, COUNT(T1.OrderID) AS order_count FROM Orders AS T1 INNER JOIN Employees AS T2 ON T1.EmployeeID = T2.EmployeeID GROUP BY T1.EmployeeID ORDER BY order_count DESC LIMIT 1;"
+    },
+    {
+        "question": "What is the total number of pages in all Catalan language Wikipedia articles?",
+        "pred_sql": "SELECT pages FROM langs WHERE lang = 'ca';"
+    },
+    {
+        "question": "How many distinct drugs are listed in the medications table?",
+        "pred_sql": "SELECT COUNT(DISTINCT DESCRIPTION) FROM medications;"
+    },
+    {
+        "question": "What is the most common occupation among customers?",
+        "pred_sql": "SELECT OCCUPATION, COUNT(*) AS cnt FROM Customers GROUP BY OCCUPATION ORDER BY cnt DESC LIMIT 1;"
+    },
+    {
+        "question": "How many games were released on the PlayStation platform?",
+        "pred_sql": "SELECT COUNT(DISTINCT T1.game_publisher_id) FROM game_platform AS T1 INNER JOIN platform AS T2 ON T1.platform_id = T2.id WHERE T2.platform_name = 'PS';"
+    },
+    {
+        "question": "Which region has the highest total sales?",
+        "pred_sql": "SELECT T2.Region, SUM(T1.num_sales) AS total_sales FROM region_sales AS T1 INNER JOIN region AS T2 ON T1.region_id = T2.id GROUP BY T2.region_name ORDER BY total_sales DESC LIMIT 1;"
+    },
+    {
+        "question": "How many patients have been diagnosed with diabetes?",
+        "pred_sql": "SELECT COUNT(DISTINCT PATIENT) FROM conditions WHERE DESCRIPTION LIKE '%Diabetes%';"
+    },
+    {
+        "question": "What is the average income of geographic areas with more than 50K inhabitants?",
+        "pred_sql": "SELECT AVG(INCOME_K) FROM Demog WHERE INHABITANTS_K > 50;"
+    },
+    {
+        "question": "Which award organization has given the most awards?",
+        "pred_sql": "SELECT organization, COUNT(*) AS award_count FROM Award WHERE result = 'Winner' GROUP BY organization ORDER BY award_count DESC LIMIT 1;"
+    },
+    {
+        "question": "What is the total number of words across all Wikipedia pages?",
+        "pred_sql": "SELECT SUM(words) FROM langs;"
+    }
+]

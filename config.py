@@ -31,21 +31,22 @@ LORA_TARGET_MODULES = [
 
 # ── Training ──────────────────────────────────────────────────────────────
 LEARNING_RATE = 2e-4
-NUM_TRAIN_EPOCHS = 3
-PER_DEVICE_TRAIN_BATCH_SIZE = 2
-GRADIENT_ACCUMULATION_STEPS = 4
-WARMUP_STEPS = 5
+NUM_TRAIN_EPOCHS = 1
+MAX_STEPS = 3000            # Hard cap to prevent multi-hour crashes (~2.5h on 6GB GPU)
+PER_DEVICE_TRAIN_BATCH_SIZE = 1
+GRADIENT_ACCUMULATION_STEPS = 8
+WARMUP_STEPS = 50
 LOGGING_STEPS = 10
-SAVE_STEPS = 50
+SAVE_STEPS = 100            # Save every 100 steps for easier resume
 FP16 = False
 BF16 = True   # Unsloth loads Qwen2.5 in bf16 — must match
 OPTIM = "adamw_8bit"
-LR_SCHEDULER_TYPE = "linear"
+LR_SCHEDULER_TYPE = "cosine"  # Cosine decay works better with step cap
 SEED = 42
 WEIGHT_DECAY = 0.01
 
 # ── Dataset ───────────────────────────────────────────────────────────────
-DATASET_NAME = "b-mc2/sql-create-context"
+DATASET_NAME = "xu3kev/BIRD-SQL-data-train"          # BIRD-SQL (~9.4K real-world examples)
 TRAIN_SPLIT = "train"
 VALIDATION_SPLIT = "validation"
 

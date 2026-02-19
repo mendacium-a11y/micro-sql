@@ -20,6 +20,11 @@ from config import API_HOST, API_PORT, SELF_CORRECT_MAX_RETRIES, UPLOAD_DIR
 
 # ── Schemas ───────────────────────────────────────────────────────────────
 
+class ConnectRemoteRequest(BaseModel):
+    db_type: str = Field(..., description="Database type: 'postgresql' or 'mysql'")
+    connection_string: str = Field(..., description="Connection string, e.g. postgresql://user:pass@host:5432/dbname")
+    name: str = Field("", description="Optional display name")
+
 class AskRequest(BaseModel):
     db_id: str = Field(..., description="Database ID from /connect")
     question: str = Field(..., description="Natural language question")
@@ -99,14 +104,13 @@ async def dashboard():
 @app.post("/connect")
 async def connect_db(file: UploadFile = File(...)):
     """Upload a SQLite database and extract its schema."""
-    from serve.db_manager import connect_database
+    from serve.db_manager import connect_sqlite
 
     if not file.filename:
         raise HTTPException(400, "No file provided")
 
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Save uploaded file temporarily
     import tempfile
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".sqlite")
     content = await file.read()
@@ -114,9 +118,10 @@ async def connect_db(file: UploadFile = File(...)):
     tmp.close()
 
     try:
-        info = connect_database(Path(tmp.name), original_name=file.filename)
+        info = connect_sqlite(Path(tmp.name), original_name=file.filename)
         return {
             "db_id": info.db_id,
+            "db_type": info.db_type.value,
             "name": info.name,
             "tables": info.tables,
             "schema_ddl": info.schema_ddl,
@@ -125,6 +130,33 @@ async def connect_db(file: UploadFile = File(...)):
         raise HTTPException(400, f"Failed to connect database: {e}")
     finally:
         Path(tmp.name).unlink(missing_ok=True)
+
+
+@app.post("/connect-remote")
+async def connect_remote_db(req: ConnectRemoteRequest):
+    """Connect to a remote PostgreSQL or MySQL database."""
+    from serve.db_manager import connect_remote
+
+    if req.db_type not in ("postgresql", "mysql"):
+        raise HTTPException(400, "db_type must be 'postgresql' or 'mysql'")
+
+    try:
+        info = connect_remote(
+            db_type=req.db_type,
+            connection_string=req.connection_string,
+            name=req.name,
+        )
+        return {
+            "db_id": info.db_id,
+            "db_type": info.db_type.value,
+            "name": info.name,
+            "tables": info.tables,
+            "schema_ddl": info.schema_ddl,
+        }
+    except ImportError as e:
+        raise HTTPException(400, f"Missing driver: {e}. Install psycopg2-binary or mysql-connector-python.")
+    except Exception as e:
+        raise HTTPException(400, f"Failed to connect: {e}")
 
 
 @app.get("/schema/{db_id}")
@@ -139,6 +171,53 @@ async def get_schema(db_id: str):
         "name": db.name,
         "schema_ddl": db.schema_ddl,
         "tables": db.tables,
+    }
+
+
+@app.get("/overview/{db_id}")
+async def get_overview(db_id: str):
+    """Auto-generate a database overview with stats and sample data."""
+    from serve.db_manager import get_database, execute_query
+
+    db = get_database(db_id)
+    if not db:
+        raise HTTPException(404, f"Database '{db_id}' not found")
+
+    # Summary stats
+    total_tables = len(db.tables)
+    total_rows = sum(t.get("row_count", 0) for t in db.tables)
+    total_columns = sum(len(t.get("columns", [])) for t in db.tables)
+
+    # Table sizes sorted by row count
+    table_sizes = sorted(
+        [{"name": t["name"], "rows": t.get("row_count", 0), "columns": len(t.get("columns", []))}
+         for t in db.tables],
+        key=lambda x: x["rows"], reverse=True
+    )
+
+    # Sample data from top 3 largest tables (5 rows each)
+    previews = []
+    for t in table_sizes[:3]:
+        result = execute_query(db_id, f'SELECT * FROM "{t["name"]}" LIMIT 5')
+        if result.get("success"):
+            previews.append({
+                "table": t["name"],
+                "columns": result["columns"],
+                "rows": result["rows"],
+                "total_rows": t["rows"],
+            })
+
+    return {
+        "db_id": db.db_id,
+        "name": db.name,
+        "db_type": db.db_type.value,
+        "stats": {
+            "total_tables": total_tables,
+            "total_rows": total_rows,
+            "total_columns": total_columns,
+        },
+        "table_sizes": table_sizes,
+        "previews": previews,
     }
 
 
@@ -167,7 +246,7 @@ async def ask(req: AskRequest):
     result = generate_with_self_correction(
         question=req.question,
         schema=db.schema_ddl,
-        db_path=str(db.path),
+        db_path=db.connection_info,
         max_retries=SELF_CORRECT_MAX_RETRIES,
     )
 
